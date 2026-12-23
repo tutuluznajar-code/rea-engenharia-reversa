@@ -1,0 +1,107 @@
+# Alien Shooter (2003): engenharia reversa
+
+Como o jogo da Sigma Team funciona por dentro: motor, formatos de arquivo e linguagem de script, com um leitor em Python para abrir os dados da sua cópia.
+
+| Arquivo | O que é |
+|---|---|
+| [FORMATOS.md](FORMATOS.md) | Os formatos `.res`, `.map`, `.vid` e `.men`, byte a byte |
+| [ferramentas/as1.py](ferramentas/as1.py) | Leitor: exporta sprites em PNG e mapas, objetos, armas e menus em JSON |
+| [ferramentas/test_as1.py](ferramentas/test_as1.py) | Testes com arquivos sintéticos |
+
+## De onde veio cada conclusão
+
+**O executável original não foi analisado.** Ele não está neste repositório, e o ambiente usado não tinha acesso ao site do fabricante. A base foi a leitura de uma reconstrução pública do motor (versão Steam 1.22): [Romalu86/AlienShooterEngineSteam](https://github.com/Romalu86/AlienShooterEngineSteam), commit `7ce8d6c`, feita por terceiros sob licença não comercial. Nenhum código dela foi copiado para cá.
+
+- **Visto:** está escrito no código da reconstrução. Vale para tudo abaixo que não tiver outra marca.
+- **Inferido:** dedução minha, marcada no texto.
+- **Desconhecido:** listado no fim.
+
+**O leitor ainda não abriu nenhum arquivo real do jogo.** Os testes usam arquivos montados por um codificador que segue a mesma leitura do formato. Eles provam coerência interna, não fidelidade ao original.
+
+## Usar
+
+Precisa só de Python 3.8+ e da sua cópia do jogo.
+
+```bash
+cd alien-shooter/ferramentas
+python3 as1.py info    "/jogo/objects.res"
+python3 as1.py objetos "/jogo/objects.res" -o objetos.json
+python3 as1.py mapa    "/jogo/maps/FASE.map" -o fase.json --relevo relevo.png
+python3 as1.py quadros "/jogo/SPRITE.vid" -o quadros/
+python3 -m unittest            # testes
+```
+
+Se um arquivo real der erro, a saída de `info` é o primeiro dado a olhar.
+
+## Mapa do motor
+
+Programa Win32 de 32 bits em C++, com Direct3D 8 e áudio Ogg Vorbis. O motor é genérico: traz classes de trem, trilho, depósito e aviação, que um jogo de tiro não usa. *Inferido:* a base é compartilhada com outros jogos da Sigma Team.
+
+| Peça | Papel |
+|---|---|
+| `objects.res` | Catálogo: armas, sons, constantes e todos os tipos de objeto |
+| `.vid` | Quadros de um sprite, com cor, transparência e profundidade |
+| `.map` | Fase: câmera, relevo, sprites, jogadores e grupos. O jogo salvo usa o mesmo formato |
+| `.lgc` / `.lgd` | Script da fase, em texto, com o mesmo nome do mapa. O `.lgd` só é usado se faltar o `.lgc` |
+| `.men` | Telas de menu e painel |
+| `saves\options.ini`, `saves\save.ini` | Opções e progresso, em INI |
+
+**Três níveis de objeto.** `WEAPON` guarda alcance e munição. `VID` é o tipo (vida, velocidade, arma, animações). `SPRITE` é cada exemplar na fase. O número do tipo (`nvid`) liga tudo: mapa → objeto → arma e arquivo `.vid`.
+
+### Partida
+
+1. Lê a configuração e abre `objects.res`.
+2. Carrega armas, sons, constantes e tipos de objeto; cada tipo abre o seu `.vid`.
+3. Abre o mapa inicial, por padrão `maps\logo.map`.
+4. Carrega relevo, sprites, estados, jogadores e grupos.
+5. Compila o script e chama a função de nascimento de cada sprite.
+
+### Um quadro
+
+1. Atualiza o relógio e trata as mensagens do Windows. O passo de tempo é limitado a **71 ms**: abaixo de uns 14 quadros por segundo, o jogo fica mais lento em vez de dar saltos.
+2. Roda a lógica e os comandos de movimento.
+3. Desenha e atualiza os sprites, divididos em **17 camadas** (terreno, objetos, luz, texto e outras).
+4. Trata a entrada do jogador, apresenta a imagem e atualiza o som.
+
+### Falso 3D
+
+O mundo tem X, Y e Z, mas a tela é 2D: `tela_x = x - camera_x` e `tela_y = y - z - camera_y`. Cada pixel do sprite pode ter uma profundidade própria, comparada com um buffer de 16 bits. É assim que um monstro passa por trás de uma parede sem haver modelo 3D. O relevo é uma grade com uma altura a cada 8×8 pixels.
+
+### Combate
+
+- A distância é aproximada, sem raiz quadrada: `maior + menor / 2`, com `|dx|` e `|dy|`. O resultado fica até 12% acima da distância real.
+- Cada arma tem alcance de detecção, de combate e mínimo, e uma máscara dos tipos que pode atingir.
+- As direções usam 256 passos por volta. O sprite arredonda para as direções que tem desenhadas.
+- São 17 animações por tipo: parado, andar, lutar, ferido, nascer, morrer e outras. Cada uma pode tocar um som e criar objetos filhos (*inferido:* é daí que saem efeitos como sangue e explosão).
+
+### Linguagem de script
+
+Os `.lgc` são texto numa linguagem parecida com C, compilada ao carregar para uma máquina virtual de pilha.
+
+- Tipos: `int`, `string` e vetores.
+- Controle: `if`/`else`, `iff`, `while`, `for`, `break`, `goto`, `return`.
+- Pré-processador: `#define`, `#undef`, `#include`, `#ifdef`, `#ifndef`.
+- As funções do motor são declaradas pelo próprio script com um número, no formato `extern Nome(int a, string b) 65;`.
+
+| Nº | Função | Nº | Função |
+|---|---|---|---|
+| 65 | CreateSprite | 132 | PlaySfx |
+| 72 | FindNearestSprite | 136 | PlayMusicFile |
+| 79 | Action | 155 | Random |
+| 84 | Destroy | 162 / 163 | GetVidData / SetVidData |
+| 98 / 99 | Load / Save | 186 / 187 | FSaveData / FLoadData |
+| 111 | GetKey | 210 | StoreSetAchievement |
+
+*Inferido:* como o script é texto e pode alterar vida, velocidade e alcance com `SetVidData`, dá para mudar regras do jogo sem tocar no executável.
+
+## Desconhecido
+
+- Se `as1.py` abre os arquivos reais, e se a versão de 2003 difere da Steam 1.22 nos dados.
+- `.vid` com malha (flag `0x1000`): o leitor e o gravador da reconstrução discordam entre si, e o `as1.py` recusa o arquivo.
+- 16 bytes de cada objeto, que o motor pula, e boa parte dos 612 bytes de cada arma.
+- O significado do estado salvo de cada sprite (`SPRD`): sai em hexadecimal.
+- As regras de cada fase, que estão nos `.lgc` do jogo.
+
+## Cuidados
+
+Use só com uma cópia sua. Não publique imagens, sons, mapas ou scripts extraídos: são da Sigma Team. Veja os [Cuidados no README principal](../README.md#cuidados).

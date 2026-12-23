@@ -68,6 +68,8 @@ Para binários nativos (Mac, Windows, Linux) é preciso um descompilador instala
 
 **Quer fazer a sua própria versão de um app?** Veja o roteiro [Como reconstruir um app com o REA](pratica/RECONSTRUIR.md): escolher o alvo (o que é local vem, o que é nuvem não), montar o ambiente, entender antes de construir, iterar nos detalhes e ir além do original.
 
+**Exemplo com um jogo:** [Alien Shooter por dentro](alien-shooter/README.md): motor, formatos de arquivo e um leitor em Python.
+
 ## Vale a pena? Avaliação
 
 **Útil de verdade para:**
