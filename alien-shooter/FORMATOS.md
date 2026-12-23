@@ -24,6 +24,8 @@ Cada seção:
 | 16 | u32 | número de sub-blocos |
 | 20 | | sub-blocos: `u32 tamanho` + dados |
 
+**Cuidado:** o gravador do jogo não soma ao campo em 4 o byte de alinhamento das seções de tamanho ímpar. Em 12 sprites da demo a última seção termina 1 byte depois do fim declarado.
+
 Sem o bit 31 o cabeçalho é antigo: o campo em 8 já é o número de sub-blocos, e eles começam em 12.
 
 ## 2. `objects.res` (tipo `DATA`)
@@ -78,7 +80,7 @@ Classes: 0 terreno, 1 objeto, 2 unidade, 3 construção, 4 aviação, 5 canhão,
 | `WEAP`, `OBJ ` | opcionais: tipos próprios da fase, como em `objects.res` |
 | `GRPH` | flags u32, gama 2 × u32, direção do vento u32, velocidade do vento f32 |
 | `HEAD` | largura, altura, câmera X, câmera Y, relógio u32, versão i32 |
-| `GRID` | alturas i16, `teto(largura/8) × teto(altura/8)`, linha por linha |
+| `GRID` | opcional; falta nas duas fases da demo. Alturas i16, `teto(largura/8) × teto(altura/8)`, linha por linha |
 | `SPR ` | sprites, até um identificador `-1` |
 | `SPRD` | um bloco por sprite: identificador e estado; termina em `-1` |
 | `PLAY` | 4 identificadores: o sprite de cada jogador |
@@ -88,7 +90,7 @@ Cada sprite: identificador u32, `nvid` i32, X, Y, Z, direção i32 (só o byte b
 
 O identificador é o **endereço de memória** que o sprite tinha ao salvar. Ao carregar, o motor monta uma tabela do endereço antigo para o objeto novo.
 
-- **Versão 10:** tamanho, câmera e posições em `f32`. **Até a 9:** em `i32`.
+- **Versão 10 em diante** (as fases da demo usam a 12): tamanho, câmera e posições em `f32`. **Até a 9:** em `i32`.
 - **Sem `GRPH`:** variante antiga. `HEAD` = largura i32, altura i32, câmera 2 × i16, relógio, versão, e depois os dados gráficos. Sprite = identificador u32, `nvid`, X, Y, Z em i16, direção u8 e um byte ignorado.
 
 ## 4. Menu (tipo `MENU`)
@@ -127,7 +129,7 @@ O identificador é o **endereço de memória** que o sprite tinha ao salvar. Ao 
 
 `DATA`: registros de recorte com marcador, página, X e Y na página, largura, altura, X e Y no quadro, e próximo. São 9 × i32 na versão nova; na antiga, i32 + 8 × i16. O quadro *k* começa no registro *k* e segue `próximo` até 0.
 
-*Inferido:* em páginas RGB565, o valor 0 é fundo. O leitor o exporta como transparente.
+*Inferido:* em páginas RGB565, o valor 0 é fundo. O leitor o exporta como transparente, então partes pretas do desenho também ficam vazadas.
 
 ### 5.3 Luz
 

@@ -10,17 +10,27 @@ Como o jogo da Sigma Team funciona por dentro: motor, formatos de arquivo e ling
 
 ## De onde veio cada conclusão
 
-**O executável original não foi analisado.** Ele não está neste repositório, e o ambiente usado não tinha acesso ao site do fabricante. A base foi a leitura de uma reconstrução pública do motor (versão Steam 1.22): [Romalu86/AlienShooterEngineSteam](https://github.com/Romalu86/AlienShooterEngineSteam), commit `7ce8d6c`, feita por terceiros sob licença não comercial. Nenhum código dela foi copiado para cá.
+Duas fontes, nesta ordem:
 
-- **Visto:** está escrito no código da reconstrução. Vale para tudo abaixo que não tiver outra marca.
-- **Inferido:** dedução minha, marcada no texto.
-- **Desconhecido:** listado no fim.
+1. **Leitura de uma reconstrução pública do motor** (versão Steam 1.22): [Romalu86/AlienShooterEngineSteam](https://github.com/Romalu86/AlienShooterEngineSteam), commit `7ce8d6c`, feita por terceiros sob licença não comercial. Nenhum código dela foi copiado para cá.
+2. **Conferência com os dados da demo gratuita de 2003**, do [archive.org](https://archive.org/details/AlienShooterDemo) (`AlienShooterDemo.exe`, MD5 `fa44524a59f85f5a26a24f1142f9f0ea`). O instalador foi só extraído; nada foi executado.
 
-**O leitor ainda não abriu nenhum arquivo real do jogo.** Os testes usam arquivos montados por um codificador que segue a mesma leitura do formato. Eles provam coerência interna, não fidelidade ao original.
+O executável do jogo **não foi descompilado**. Os formatos foram conferidos com arquivos reais; o comportamento do motor (partida, quadro, combate) vem só da fonte 1. O que é dedução está marcado como *inferido*, e o que falta saber está no fim.
+
+### Resultado na demo
+
+| Arquivos | Abriram | Conferência |
+|---|---|---|
+| 167 `.vid` | 167 | todos os quadros decodificados; uma amostra foi vista a olho e está correta |
+| 7 `.map` | 7 | nas fases `Level_01` (13.051 sprites) e `survive_01` (580), todo sprite usa um tipo que existe no catálogo |
+| 13 `.men` | 13 | |
+| `objects.res` | 1 | 470 objetos lidos sem sobrar byte, 43 armas de 612 bytes, 49 sons |
+
+Isso inclui 22 sprites comprimidos, o que confirma a descrição do compressor. A demo não tem amostras de textura DXT, de malha, do cabeçalho antigo nem do mapa sem `GRPH`: esses casos seguem sem conferência.
 
 ## Usar
 
-Precisa só de Python 3.8+ e da sua cópia do jogo.
+Precisa só de Python 3.8+ e dos arquivos do jogo (a demo serve).
 
 ```bash
 cd alien-shooter/ferramentas
@@ -81,7 +91,7 @@ Os `.lgc` são texto numa linguagem parecida com C, compilada ao carregar para u
 - Tipos: `int`, `string` e vetores.
 - Controle: `if`/`else`, `iff`, `while`, `for`, `break`, `goto`, `return`.
 - Pré-processador: `#define`, `#undef`, `#include`, `#ifdef`, `#ifndef`.
-- As funções do motor são declaradas pelo próprio script com um número, no formato `extern Nome(int a, string b) 65;`.
+- As funções do motor são declaradas pelo próprio script com um número, no formato `extern Nome(int a, string b) 65;`. Na demo elas ficam em `Maps\EXPORT.LGC`, com 140 funções.
 
 | Nº | Função | Nº | Função |
 |---|---|---|---|
@@ -89,14 +99,15 @@ Os `.lgc` são texto numa linguagem parecida com C, compilada ao carregar para u
 | 72 | FindNearestSprite | 136 | PlayMusicFile |
 | 79 | Action | 155 | Random |
 | 84 | Destroy | 162 / 163 | GetVidData / SetVidData |
-| 98 / 99 | Load / Save | 186 / 187 | FSaveData / FLoadData |
-| 111 | GetKey | 210 | StoreSetAchievement |
+| 98 / 99 | Load / Save | 186 / 187 | FSaveData / FLoadData (só Steam) |
+| 111 | GetKey | 210 | StoreSetAchievement (só Steam) |
 
 *Inferido:* como o script é texto e pode alterar vida, velocidade e alcance com `SetVidData`, dá para mudar regras do jogo sem tocar no executável.
 
 ## Desconhecido
 
-- Se `as1.py` abre os arquivos reais, e se a versão de 2003 difere da Steam 1.22 nos dados.
+- Se os arquivos da versão completa e da Steam têm variantes que a demo não mostra.
+- A classe de objeto 7, que aparece 3 vezes no catálogo da demo.
 - `.vid` com malha (flag `0x1000`): o leitor e o gravador da reconstrução discordam entre si, e o `as1.py` recusa o arquivo.
 - 16 bytes de cada objeto, que o motor pula, e boa parte dos 612 bytes de cada arma.
 - O significado do estado salvo de cada sprite (`SPRD`): sai em hexadecimal.

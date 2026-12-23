@@ -1,8 +1,8 @@
 """Testes do as1.py com arquivos sintéticos montados aqui mesmo.
 
-Limite: o codificador e o decodificador foram escritos a partir da mesma
-leitura do formato. Isto prova coerência interna, não que um arquivo real do
-jogo abre. Para isso, rode as1.py na sua cópia do jogo.
+Limite: o codificador e o decodificador seguem a mesma leitura do formato, então
+isto só prova coerência interna. A conferência com arquivos reais (a demo de 2003)
+foi feita à parte e está no README; os arquivos do jogo não vêm no repositório.
 
 Uso: python3 -m unittest -v   (dentro desta pasta)
 """
@@ -102,6 +102,12 @@ class TesteContainer(unittest.TestCase):
         r = as1.Res(res(b"DATA", (b"AAAA", [b"xyz", b""]), (b"BBBB", [b"1"])))
         self.assertEqual([(s.tipo, s.blocos) for s in r.secoes],
                          [("AAAA", [b"xyz", b""]), ("BBBB", [b"1"])])
+
+    def test_tamanho_sem_alinhamento(self):
+        # visto em 12 .vid da demo: o tamanho ignora o byte de alinhamento
+        d = bytearray(res(b"DATA", (b"AAAA", [b"xyz"]), (b"BBBB", [b"1234"])))
+        struct.pack_into("<I", d, 4, len(d) - 9)
+        self.assertEqual(as1.Res(bytes(d)).bloco("BBBB"), b"1234")
 
     def test_cabecalho_antigo(self):
         corpo = b"AAAA" + P("<III", 10, 1, 2) + b"hi"

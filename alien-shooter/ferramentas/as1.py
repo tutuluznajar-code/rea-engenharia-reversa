@@ -46,14 +46,14 @@ class Res:
                               % (fim, len(dados)))
         self.tipo = dados[8:12].decode("latin-1")
         self.secoes = []
-        pos = 12
+        pos, folga = 12, 0      # o jogo não soma o alinhamento ao tamanho
         while pos < fim:
             if pos + 12 > fim:
                 raise ErroFormato("cabeçalho de seção truncado em 0x%X" % pos)
             tipo = dados[pos:pos + 4].decode("latin-1")
             tam, opcoes = struct.unpack_from("<II", dados, pos + 4)
             fim_secao = pos + 8 + tam
-            if fim_secao > fim:
+            if fim_secao > min(fim + folga, len(dados)):
                 raise ErroFormato("seção %r em 0x%X passa do fim" % (tipo, pos))
             if opcoes & 0x80000000:
                 if tam < 12:
@@ -76,7 +76,8 @@ class Res:
                 raise ErroFormato("seção %r declara %d blocos, tem %d"
                                   % (tipo, n, len(blocos)))
             self.secoes.append(Secao(tipo, opcoes, economia, blocos))
-            pos += 8 + tam + (tam & 1)      # alinhamento de 2 bytes
+            folga += tam & 1                # alinhamento de 2 bytes
+            pos += 8 + tam + (tam & 1)
 
     def blocos(self, tipo):
         return [b for s in self.secoes if s.tipo == tipo for b in s.blocos]
