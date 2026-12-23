@@ -70,6 +70,8 @@ Para binários nativos (Mac, Windows, Linux) é preciso um descompilador instala
 
 **Exemplo com um jogo:** [Alien Shooter por dentro](alien-shooter/README.md): motor, formatos de arquivo e um leitor em Python.
 
+🎮 **Jogo original:** [Estufa Nove](jogo/index.html), tiro visto de cima no navegador, com código, arte e som próprios. Baixe o arquivo e abra no navegador.
+
 ## Vale a pena? Avaliação
 
 **Útil de verdade para:**
