@@ -54,7 +54,7 @@ Programa Win32 de 32 bits em C++, com Direct3D 8 e áudio Ogg Vorbis. O motor é
 | `.map` | Fase: câmera, relevo, sprites, jogadores e grupos. O jogo salvo usa o mesmo formato |
 | `.lgc` / `.lgd` | Script da fase, em texto, com o mesmo nome do mapa. O `.lgd` só é usado se faltar o `.lgc` |
 | `.men` | Telas de menu e painel |
-| `saves\options.ini`, `saves\save.ini` | Opções e progresso, em INI |
+| `saves\options.ini`, `saves\save.ini` | Opções e progresso, em INI (Steam). *Inferido:* em 2003 iam para o registro do Windows |
 
 **Três níveis de objeto.** `WEAPON` guarda alcance e munição. `VID` é o tipo (vida, velocidade, arma, animações). `SPRITE` é cada exemplar na fase. O número do tipo (`nvid`) liga tudo: mapa → objeto → arma e arquivo `.vid`.
 
@@ -101,6 +101,15 @@ Os `.lgc` são texto numa linguagem parecida com C, compilada ao carregar para u
 | 84 | Destroy | 162 / 163 | GetVidData / SetVidData |
 | 98 / 99 | Load / Save | 186 / 187 | FSaveData / FLoadData (só Steam) |
 | 111 | GetKey | 210 | StoreSetAchievement (só Steam) |
+
+**A tabela mudou entre as versões.** Um script de uma pode não funcionar na outra:
+
+| Nº | Demo de 2003 | Steam 1.22 |
+|---|---|---|
+| 182 a 185 | GetReg, SetReg, DelReg, GetDefaultRegPath (registro do Windows) | não constam |
+| 186 e 187 | não constam | FSaveData, FLoadData (arquivos INI) |
+| 192 a 197 | GetNetInfo, Send, Receive, SetNet e outras (rede) | não constam |
+| 210 a 212 | GetStatistics, CalcStatistics, TrainProperty | conquistas da Steam |
 
 *Inferido:* como o script é texto e pode alterar vida, velocidade e alcance com `SetVidData`, dá para mudar regras do jogo sem tocar no executável.
 
