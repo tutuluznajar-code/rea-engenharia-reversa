@@ -452,7 +452,7 @@ function desItem(c,o){
 let luz,lg,bola;
 function brilho(x,y,r,f=1){lg.globalAlpha=f;lg.drawImage(bola,x-r,y-r,r*2,r*2);lg.globalAlpha=1}
 function desenhar(){
-  if(modo==='inicio'){cartaz();return}
+  if(modo==='inicio'||!chao){cartaz();return}
   const sx=tremor?rnd(-1,1)*tremor*.6:0,sy=tremor?rnd(-1,1)*tremor*.6:0;
   const x0=camx-vw/2+sx,y0=camy-vh/2+sy;
   g.setTransform(1,0,0,1,0,0);g.fillStyle='#071a1c';g.fillRect(0,0,cv.width,cv.height);
@@ -595,9 +595,9 @@ function camera(dt){
   camx=vw>=l?l/2:lim(camx,vw/2,l-vw/2);camy=vh>=a?a/2:lim(camy,vh/2-30,a-vh/2+30);
 }
 let antes=performance.now();
-function laco(t){const dt=min(.05,max(0,(t-antes)/1000));antes=t;
+function laco(t){requestAnimationFrame(laco);const dt=min(.05,max(0,(t-antes)/1000));antes=t;
   if(modo==='jogo'){camera(dt);const n=dt>.026?2:1;for(let i=0;i<n;i++)passo(dt/n);musica()}
-  desenhar();requestAnimationFrame(laco)}
+  desenhar()}
 addEventListener('resize',medir);medir();
 const abrir=d=>{if(d?.turno){turno={...novoTurno(),...d.turno};loja()}else inicio();requestAnimationFrame(laco)};
 window.claude?.hot?.snapshot(()=>modo==='inicio'?{}:{turno:modo==='jogo'||modo==='aviso'?JSON.parse(copia):turno});
