@@ -208,7 +208,7 @@ def clean(text):
     def capitalise(m):
         return m.group(1) + m.group(2).upper()
 
-    text = re.sub(r'((?:^|[.!?]\s+|\n)[ \t]*)' + CAP + r'[ \t]*([a-z])', capitalise, text)
+    text = re.sub(r'((?:^|[.!?]\s+|\n)[ \t]*)' + CAP + r'[ \t]*([^\W\d_])', capitalise, text)
     text = text.replace(CAP, '')
     text = '\n'.join(l.rstrip() for l in text.split('\n'))
     text = re.sub(r'\n{3,}', '\n\n', text).strip('\n') + '\n'
