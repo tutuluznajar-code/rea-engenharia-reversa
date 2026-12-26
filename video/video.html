@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><title>Como editar mais rápido no celular</title>
+<style>
+@font-face{font-family:Archivo;src:url(archivo.woff2);font-weight:100 900;font-stretch:62% 125%}
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;font-family:Archivo;color:#fff;font-weight:600}
+#stage{position:absolute;inset:0;overflow:hidden}
+#wipe{position:absolute;inset:0;transform-origin:left}
+.scene{position:absolute;left:120px;right:120px;top:80px;height:830px;display:flex;flex-direction:column;justify-content:center;gap:52px}
+.h{font-weight:850;font-stretch:88%;font-size:138px;line-height:1.02;letter-spacing:-.025em;text-wrap:balance}
+.m{font-size:104px}.s{font-size:60px;font-weight:600;font-stretch:100%;line-height:1.2;letter-spacing:-.01em}
+.xl{font-size:330px;line-height:.9}
+.y{color:#FFD23F}
+.wd{display:inline-block;will-change:transform}
+.vis{position:relative;height:380px;width:1680px;flex:none}
+.a{position:absolute}
+.clip{position:absolute;border-radius:16px;background:#fff;color:#1B1F3B;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:44px;overflow:hidden;white-space:nowrap}
+.yb{background:#FFD23F}.dk{background:rgba(0,0,0,.28);color:#fff}
+.row{display:flex;gap:36px;align-items:center}
+.pill{background:#fff;color:#1B1F3B;border-radius:18px;padding:26px 44px;font-size:62px;font-weight:800;white-space:nowrap}
+.li{display:flex;align-items:baseline;gap:44px;font-size:104px;font-weight:850;font-stretch:88%;letter-spacing:-.02em;line-height:1.16}
+.li b{color:#FFD23F;width:80px}
+#tl{position:absolute;left:120px;right:120px;bottom:56px;height:56px}
+.seg{position:absolute;top:0;height:56px;border-radius:10px;background:rgba(0,0,0,.26);overflow:hidden;font-size:28px;font-weight:700;line-height:56px;padding-left:18px}
+.seg i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.3)}
+.seg span{position:relative}
+#ph{position:absolute;top:-14px;width:6px;height:84px;border-radius:3px;background:#FFD23F}
+</style>
+<body><div id="stage"></div><div id="tl"></div>
+<script>
+const c=x=>Math.max(0,Math.min(1,x)), E=x=>1-Math.pow(1-c(x),4), IO=x=>{x=c(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
+ k=(t,a,d=.5,e=E)=>e((t-a)/d), L=(a,b,p)=>a+(b-a)*p;
+const $=(r,q)=>r.querySelector(q), $$=(r,q)=>[...r.querySelectorAll(q)];
+// words with entrance delay; *word* = accent
+const T=(s,cl='h',at=.1,step=.06)=>`<div class="${cl}">`+s.split(' ').map((w,i)=>{if(w=='|')return '<br>';let y=/^\*/.test(w);w=w.replace(/\*/g,'');return `<span class="wd ${y?'y':''}" data-in="${(at+i*step).toFixed(2)}">${w}</span>`}).join(' ')+'</div>';
+const box=(x,y,w,h,txt='',cl='',id='')=>`<div class="clip ${cl}" ${id?`data-id="${id}"`:''} style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${txt}</div>`;
+const pos=(e,x,y,s=1,o=1,r=0)=>{e.style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;e.style.opacity=o};
+const id=(r,n)=>$(r,`[data-id="${n}"]`);
+const wave=(w,h,quiet)=>{let o='';for(let i=0;i<w/14;i++){const x=i*14,q=quiet.some(([a,b])=>x>=a&&x<b);const v=q?6:h*(.25+.7*Math.abs(Math.sin(i*1.7)*Math.cos(i*.43+1)));o+=`<rect x="${x}" y="${(h-v)/2}" width="8" height="${v}" rx="4"/>`}return `<svg width="${w}" height="${h}" style="display:block">${o}</svg>`};
+const card=(n,t)=>({d:2.2,h:`<div class="row" style="gap:70px"><div class="h xl y" data-in=".05">${n}</div><div class="h" style="font-size:230px" data-in=".2">${t}</div></div>`});
+const list=(at,st)=>['Separar','Cortar','Legendar','Enfeitar'].map((x,i)=>`<div class="li" data-in="${at+i*st}"><b>${i+1}</b>${x}</div>`).join('');
+
+const S=[
+{n:'Abertura',bg:'#1B1F3B',s:[
+ {d:4.2,h:T('“Vou editar um vídeo curtinho.”','h m')+`<div class="h xl y" data-in=".3" data-id="ck" style="font-variant-numeric:tabular-nums">20:00</div>`,
+  u(t,r){const m=Math.round(IO((t-1.1)/2.1)*330/5)*5+1200;id(r,'ck').textContent=String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}},
+ {d:3.6,h:['Corta.','Volta.','Procura música.','Apaga.','Faz de novo.'].map((x,i)=>`<div class="a h" style="font-size:210px;top:300px" data-id="q${i}">${x}</div>`).join(''),
+  u(t,r){for(let i=0;i<5;i++){const e=id(r,'q'+i),a=i*.68,on=t>=a&&(i==4||t<a+.68);pos(e,0,L(50,0,k(t,a,.18)),1,on?1:0);e.classList.toggle('y',i==4)}}},
+ {d:3.2,h:T('O problema quase nunca é o seu celular.')},
+ {d:2.2,h:T('É a *ordem.*','h xl',.05,.14)},
+ {d:4.8,h:`<div class="s" data-in=".1">4 etapas, sempre nessa sequência:</div><div>${list(.5,.55)}</div>`}]},
+{n:'1 Separar',bg:'#2450E6',s:[card(1,'Separar'),
+ {d:3,h:T('Isso acontece *antes* de abrir o CapCut.')},
+ {d:6.4,h:T('Crie um álbum só pra esse vídeo.','h m')+`<div class="vis">${[0,1,2,3,4,5].map(i=>box(i*150,i%2?200:40,130,130,'','dk','g'+i)).join('')}<div class="a" style="left:1080px;top:10px;width:600px;height:350px;border-radius:28px;border:8px solid #FFD23F" data-in=".5"></div></div>`+T('Assista tudo uma vez. Guarde só o que presta.','s',2.2),
+  u(t,r){const keep=[1,3,4];for(let i=0;i<6;i++){const e=id(r,'g'+i),j=keep.indexOf(i),inn=k(t,.3+i*.08,.4);
+   if(j<0)pos(e,0,0,inn,L(1,.3,k(t,2.4,.5))*inn);else{const p=k(t,2.6+j*.5,.8,IO),x0=i*150,y0=i%2?200:40;pos(e,(1125+j*180-x0)*p,(120-y0)*p-Math.sin(p*Math.PI)*90,inn,inn);e.style.background=p>.05?'#fff':'rgba(0,0,0,.28)'}}}},
+ {d:4.6,h:T('Repetiu a fala? Fique com a *última.*','h m')+`<div class="vis" style="height:200px">${['Tentativa 1','Tentativa 2','Tentativa 3'].map((x,i)=>box(i*560,20,520,150,x,i==2?'yb':'dk','r'+i)).join('')}</div>`,
+  u(t,r){for(let i=0;i<3;i++){const e=id(r,'r'+i),n=k(t,.7+i*.45,.4),out=k(t,2.4,.5);pos(e,0,L(40,0,n)+(i<2?30*out:0),i==2?1+.05*out:1,n*(i<2?1-.65*out:1))}}},
+ {d:5.4,h:T('Importe os clipes na ordem em que vão aparecer.','h m')+`<div class="vis" style="height:300px"><div class="a" style="left:0;right:0;top:170px;height:120px;border-radius:20px;background:rgba(0,0,0,.25)" data-in=".4"></div>${[1,2,3].map((x,i)=>box(12+i*553,178,545,104,x,i%2?'yb':'','c'+i)).join('')}</div>`,
+  u(t,r){for(let i=0;i<3;i++){const n=k(t,1.2+i*.7,.6);pos(id(r,'c'+i),0,L(-190,0,n),L(.8,1,n),c(n*2))}}}]},
+{n:'2 Cortar',bg:'#D4351A',s:[card(2,'Cortar'),
+ {d:5,h:T('Nessa hora, *só* corte.')+`<div class="row">${['Música','Filtro','Fonte'].map((x,i)=>`<div class="a" style="position:relative" data-in="${.9+i*.45}"><div class="pill">${x}</div><div class="a" data-id="x${i}" style="left:-14px;right:-14px;top:50%;height:12px;margin-top:-6px;border-radius:6px;background:#1B1F3B;transform-origin:left"></div></div>`).join('')}</div>`+T('Tudo isso fica pra depois.','s',3),
+  u(t,r){for(let i=0;i<3;i++)id(r,'x'+i).style.transform=`scaleX(${k(t,2.2+i*.2,.35)})`}},
+ {d:6.6,h:T('Música antes do corte? | Ela sai do lugar.','h m')+`<div class="vis" style="height:330px">${box(0,0,620,130,'fala','','a')}${box(630,0,330,130,'corte','dk','b')}${box(970,0,710,130,'momento forte','','c')}${box(970,160,710,130,'♪ refrão','yb','m')}</div>`+T('E você arruma tudo de novo.','s',4.2),
+  u(t,r){['a','b','c','m'].forEach((n,i)=>{const e=id(r,n),q=k(t,.6+i*.12,.4);let x=0,s=1,o=q;if(n=='b'){o=q*(1-k(t,2.4,.35))}if(n=='c')x=-340*k(t,2.8,.6,IO);if(n=='m'&&t>3.4&&t<4.1)x=Math.sin(t*50)*7;pos(e,x,L(30,0,q),s,o)})}},
+ {d:4.8,h:T('Ache o silêncio: | é onde a onda fica *reta.*','h m')+`<div class="vis" style="height:240px;fill:#fff" data-in=".5"><div class="a" data-id="hl" style="left:686px;width:308px;top:-10px;height:260px;border-radius:20px;border:8px solid #FFD23F"></div>${wave(1680,240,[[686,994]])}</div>`,
+  u(t,r){const n=k(t,1.7,.4);pos(id(r,'hl'),0,0,L(1.3,1,n),n)}},
+ {d:6,h:`<div class="h m"><span class="wd" data-in=".1">Dividir.</span> <span class="wd" data-in="1.2">Dividir.</span> <span class="wd y" data-in="2.3">Apagar.</span></div><div class="vis" style="height:240px;fill:#1B1F3B">${[['a',0,686,[]],['b',686,308,[[0,308]]],['c',994,686,[]]].map(([n,x,w,q])=>`<div class="clip" data-id="${n}" style="left:${x}px;top:0;width:${w}px;height:240px;border-radius:0">${wave(w-w%14,190,q)}</div>`).join('')}<div class="a" data-id="l1" style="left:681px;top:-24px;width:10px;height:288px;background:#FFD23F"></div><div class="a" data-id="l2" style="left:989px;top:-24px;width:10px;height:288px;background:#FFD23F"></div></div>`+T('O buraco fecha sozinho. Próximo.','s',3.6),
+  u(t,r){const g1=k(t,1.2,.25),g2=k(t,2.3-.0,.25),del=k(t,2.7,.3),cl=k(t,3,.6,IO);const q=k(t,.2,.4);
+   pos(id(r,'a'),-10*g1*(1-cl),0,1,q);pos(id(r,'b'),0,120*del,1,q*(1-del));pos(id(r,'c'),10*g2*(1-cl)-308*cl+6*cl,0,1,q);
+   id(r,'l1').style.opacity=t>1.2&&t<2.7?1:0;id(r,'l2').style.opacity=t>1.9&&t<2.7?1:0}},
+ {d:3.4,h:T('Vá do começo ao fim *sem* *voltar.*')},
+ {d:5.6,h:`<div class="s" data-in=".1">Na segunda passada, pergunte:</div>`+T('“Se eu tirar isso, alguém sente falta?”','h',.5)+T('Não? *Tira.*','h m',3.4)}]},
+{n:'3 Legendar',bg:'#00704F',s:[card(3,'Legendar'),
+ {d:4.6,h:T('Só depois dos cortes.')+T('Assim a legenda já nasce no tempo certo.','s',1.3)},
+ {d:5.6,h:T('Não digite na mão.','h m')+`<div class="row" style="gap:22px">${['Texto','Legendas automáticas','Português'].map((x,i)=>`${i?`<div class="h y" style="font-size:80px" data-in="${.9+i*.8}">→</div>`:''}<div class="pill ${i==2?'yb':''}" style="font-size:56px;padding:26px 36px;${i==2?'background:#FFD23F':''}" data-in="${1+i*.8}">${x}</div>`).join('')}</div>`+`<div class="s" style="font-size:40px;opacity:1" data-in="3.2">Os nomes podem mudar um pouco na sua versão do CapCut.</div>`},
+ {d:5,h:T('Depois, leia tudo uma vez.','h m')+`<div class="pill" data-in="1" style="align-self:flex-start;font-size:84px">eu edito no <span data-id="w" style="position:relative">quepe cute</span></div>`+T('Ela erra nomes, marcas e gírias.','s',2.8),
+  u(t,r){const w=id(r,'w'),f=t>2.4;w.textContent=f?'CapCut':'quepe cute';w.style.background=f?'#FFD23F':'none';w.style.padding=f?'0 14px':'0';w.style.borderBottom=f?'none':'10px solid #D4351A'}},
+ {d:5.2,h:T('Mude uma. Aplique em *todas.*','h m')+`<div class="vis" style="height:300px">${[0,1,2,3,4,5].map(i=>box((i%3)*560,Math.floor(i/3)*150,530,125,'legenda','dk','p'+i)).join('')}</div>`,
+  u(t,r){for(let i=0;i<6;i++){const e=id(r,'p'+i),n=k(t,.6+i*.06,.4),a=i?2.7+i*.1:1.7,on=t>a;e.classList.toggle('yb',on);e.classList.toggle('dk',!on);e.style.color=on?'#1B1F3B':'#fff';e.style.fontWeight=on?900:500;pos(e,0,0,(on?1+.08*(1-k(t,a,.4)):1),n)}}},
+ {d:4.2,h:`<div>${['Mesma fonte.','Mesma cor.','Mesmo lugar.'].map((x,i)=>`<div class="h" data-in="${.1+i*.55}">${x}</div>`).join('')}</div>`+T('Uma decisão a menos em cada vídeo.','s',2)}]},
+{n:'4 Enfeitar',bg:'#7A28B0',s:[card(4,'Enfeitar'),
+ {d:3,h:T('A parte divertida. E a mais *perigosa.*')},
+ {d:6.4,h:T('Coloque um limite:','h m')+`<div>${[['1','música, baixinha'],['1','zoom no que importa'],['1','imagem, se ajudar a entender']].map(([a,b],i)=>`<div class="li" data-in="${.8+i*.9}"><b>${a}</b>${b}</div>`).join('')}</div>`},
+ {d:4,h:T('Ouviu uma música boa? Salve nos favoritos na *hora.*')},
+ {d:4,h:T('Na edição, escolha entre *5.*','h')+T('Não entre 5.000.','h',1.5)}]},
+{n:'Próximo vídeo',bg:'#1B1F3B',s:[
+ {d:3,h:T('Terminou? | Não abandone o projeto.')},
+ {d:4.6,h:T('*Duplique.*','h')+`<div class="vis" style="height:300px">${box(0,20,560,260,'Vídeo 1','','o')}${box(0,20,560,260,'Vídeo 2','yb','n')}</div>`,
+  u(t,r){const n=k(t,.5,.4),p=k(t,1.4,.8,IO);pos(id(r,'o'),0,0,1,n);pos(id(r,'n'),620*p,0,1,t>1.4?1:0)}},
+ {d:6,h:T('Na cópia, troque só os clipes.','h m')+`<div class="vis" style="height:300px">${box(0,0,330,130,'abertura','dk','i')}${[0,1,2].map(i=>box(345+i*335,0,320,130,'velho','','v'+i)+box(345+i*335,0,320,130,'novo','yb','z'+i)).join('')}${box(1350,0,330,130,'final','dk','f')}${box(0,150,1680,110,'♪ mesma música','dk','mu')}</div>`+T('O resto já está pronto.','s',3.4),
+  u(t,r){['i','f','mu'].forEach(n=>pos(id(r,n),0,0,1,k(t,.6,.4)));for(let i=0;i<3;i++){const a=1.8+i*.4;pos(id(r,'v'+i),0,170*k(t,a,.4),1,k(t,.6,.4)*(1-k(t,a,.3)));const n=k(t,a+.1,.4);pos(id(r,'z'+i),0,L(-150,0,n),1,n)}}},
+ {d:7.5,h:`<div class="row" style="justify-content:space-between;align-items:center"><div>${list(.1,.25)}</div><div style="width:900px">${T('Qual toma mais o seu tempo?','h m',1.6)}<br>${T('*Me* *conta* *nos* *comentários.*','s',3)}</div></div>`}]}
+];
+let at=0;const scenes=[],secs=[];
+for(const g of S){const a=at;for(const s of g.s){scenes.push({...s,a:at,bg:g.bg});at+=s.d}secs.push({n:g.n,a,b:at,bg:g.bg})}
+window.TOTAL=at;window.SECS=secs.map(({n,a})=>({n,a}));window.CUTS=scenes.map(s=>s.a);
+const stage=document.getElementById('stage'),tl=document.getElementById('tl');
+stage.innerHTML='<div id="wipe"></div>'+scenes.map(s=>`<div class="scene">${s.h}</div>`).join('');
+const els=$$(stage,'.scene'),wipe=$(stage,'#wipe'),ins=els.map(e=>$$(e,'[data-in]').map(x=>[x,+x.dataset.in]));
+tl.innerHTML=secs.map(s=>`<div class="seg" style="left:${s.a/at*1680}px;width:${(s.b-s.a)/at*1680-6}px"><i></i><span>${s.n}</span></div>`).join('')+'<div id="ph"></div>';
+const fills=$$(tl,'.seg i'),ph=$(tl,'#ph');
+window.seek=T=>{T=Math.min(T,at-.001);let i=scenes.findIndex(s=>T<s.a+s.d),s=scenes[i],t=T-s.a,last=i==scenes.length-1;
+ els.forEach((e,j)=>e.style.display=j==i?'flex':'none');
+ const g=secs.findIndex(x=>T<x.b),q=g?k(T,secs[g].a,.45,IO):1;stage.style.background=g?secs[g-1].bg:secs[0].bg;wipe.style.background=secs[g].bg;wipe.style.transform=`scaleX(${q})`;
+ for(const [e,a] of ins[i]){const p=k(t,a,.45);e.style.transform=`translateY(${(1-p)*55}px)`;e.style.opacity=c((t-a)/.2)}
+ if(s.u)s.u(t,els[i]);
+ const o=last?0:IO((t-(s.d-.22))/.22);els[i].style.transform=`translateY(${-50*o}px)`;els[i].style.opacity=1-o;
+ secs.forEach((x,j)=>fills[j].style.width=c((T-x.a)/(x.b-x.a))*100+'%');ph.style.left=T/at*1680-3+'px'};
+seek(0);
+if(!navigator.webdriver){const z=performance.now();(function f(){seek(((performance.now()-z)/1000)%at);requestAnimationFrame(f)})()}
+</script></body></html>
