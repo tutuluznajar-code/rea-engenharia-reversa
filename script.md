@@ -2,8 +2,11 @@
 
 ## 0:00 Abertura
 
-[Seu rosto cansado, timeline cheia de cortes na tela do celular]
+[Primeiro segundo: gravação de tela da timeline do CapCut lotada de cortes, com o dedo rolando sem parar]
 [TEXTO: Horas pra editar 1 vídeo?]
+[Em seguida, gravação de tela acelerada: corta, desfaz, abre as músicas, apaga, corta de novo]
+[Em "É a ordem": tela escura, só com o texto]
+[TEXTO: O problema é a ORDEM]
 
 Você senta pra editar um vídeo curtinho e, quando vê, a noite acabou. Corta, volta, procura música, apaga, faz de novo. O problema quase nunca é o seu celular. É a ordem. Vem cá que eu te mostro como arrumar isso.
 
@@ -30,7 +33,7 @@ Aí sim, abre o CapCut, cria um projeto novo e escolhe os clipes desse álbum. T
 ## 1:17 Etapa 2: cortar
 
 [TEXTO: 2. Cortar, e só cortar]
-[Close do dedo na tela, cortando]
+[Gravação de tela: tocando em dividir, com zoom no botão]
 
 Segunda etapa: cortar. E aqui tem uma regra. Nessa hora você só corta. Não procura música, não testa filtro, não escolhe fonte. Só corta.
 
@@ -83,6 +86,8 @@ No próximo vídeo, você abre a cópia e troca os clipes. A abertura, a música
 
 ## 3:54 Pedido final
 
-[Seu rosto, olhando pra câmera]
+[As quatro etapas aparecem na tela, uma de cada vez]
+[TEXTO: 1. Separar 2. Cortar 3. Legendar 4. Enfeitar]
+[TEXTO: Qual toma mais o seu tempo?]
 
 Testa no seu próximo vídeo e me conta aqui nos comentários: qual dessas quatro etapas mais toma o seu tempo?
