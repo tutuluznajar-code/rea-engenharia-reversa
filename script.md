@@ -81,12 +81,7 @@ Agora, o que eu te prometi. Terminou o vídeo? Não abandona esse projeto. Na te
 
 No próximo vídeo, você abre a cópia e troca os clipes. A abertura, a música e o final já estão lá, do seu jeito. Você só faz o que é novo.
 
-[Lado a lado: seu tempo antes e depois]
-[TEXTO: Antes: [seu tempo antigo] / Agora: [seu tempo]]
-
-Eu levava [seu tempo antigo] pra editar um vídeo. Nessa ordem, levo [seu tempo].
-
-## 4:00 Pedido final
+## 3:54 Pedido final
 
 [Seu rosto, olhando pra câmera]
 
