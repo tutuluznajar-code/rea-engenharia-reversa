@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><title>Thumbnails</title><style>
+@font-face{font-family:Archivo;src:url(archivo.woff2);font-weight:100 900;font-stretch:62% 125%}
+*{box-sizing:border-box;margin:0}body{width:1280px;font-family:Archivo;color:#fff}
+.t{position:relative;width:1280px;height:720px;overflow:hidden}.t *{position:absolute}
+.h{font-weight:900;font-stretch:80%;letter-spacing:-.03em;line-height:.9;white-space:nowrap}
+.y{color:#FFD23F}.b{border-radius:22px;display:flex;align-items:center;justify-content:center;font-weight:900;font-stretch:80%;color:#1B1F3B;background:#fff}
+</style>
+<div class="t" id="a" style="background:#1B1F3B">
+ <div class="h" style="left:56px;top:80px;font-size:168px">AINDA</div>
+ <div class="h" style="left:56px;top:240px;font-size:168px">EDITANDO?</div>
+ <div class="h y" style="left:48px;top:430px;font-size:270px;font-variant-numeric:tabular-nums">01:30</div>
+ <div style="left:950px;top:60px;width:400px;height:800px;border-radius:56px;background:#fff;transform:rotate(9deg)">
+  <div id="scr" style="left:18px;top:18px;right:18px;bottom:18px;border-radius:40px;background:#D4351A;overflow:hidden"></div></div>
+</div>
+<div class="t" id="b" style="background:#D4351A">
+ <div class="h" style="left:56px;top:80px;font-size:198px">APAGUE <span class="y" style="position:static">ISTO</span></div>
+ <svg id="w" style="left:0;top:350px" width="1280" height="310"></svg>
+ <div style="left:440px;top:340px;width:400px;height:330px;border-radius:30px;border:16px solid #FFD23F"></div>
+</div>
+<div class="t" id="c" style="background:#2450E6">
+ <div class="h" style="left:56px;top:70px;font-size:205px">MÚSICA</div>
+ <div class="h y" style="left:56px;top:290px;font-size:205px">SÓ DEPOIS</div>
+ <div class="b" style="left:56px;top:530px;width:370px;height:130px;font-size:76px">cortes</div>
+ <div class="b" style="left:442px;top:530px;width:400px;height:130px;font-size:76px">legenda</div>
+ <div class="b" style="left:862px;top:510px;width:340px;height:134px;font-size:80px;background:#FFD23F;transform:rotate(-5deg)">música</div>
+</div>
+<script>
+let o='';for(let i=0;i<54;i++){const x=6+i*24,q=x>445&&x<830,v=q?12:300*(.3+.7*Math.abs(Math.sin(i*1.7)*Math.cos(i*.43+1)));o+=`<rect x="${x}" y="${(310-v)/2}" width="14" height="${v}" rx="7" fill="#fff"/>`}w.innerHTML=o;
+let s='';[[250,120],[90,280],[190,60],[70,150],[290,40],[120,200]].forEach(([a,b],r)=>{s+=`<div style="left:16px;top:${70+r*88}px;width:${a}px;height:70px;border-radius:12px;background:${r%3==1?'#FFD23F':'#fff'}"></div><div style="left:${a+26}px;top:${70+r*88}px;width:${b}px;height:70px;border-radius:12px;background:#1B1F3B"></div>`});scr.innerHTML=s+'<div style="left:175px;top:0;width:10px;height:100%;background:#1B1F3B"></div>';
+</script></html>
