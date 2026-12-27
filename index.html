@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entenda um app por dentro · REA em português</title>
+<meta name="description" content="Guia gratuito em português para fazer engenharia reversa com um agente de IA: por onde começar, casos reais, testes e cuidados.">
+<meta name="theme-color" content="#c9713a">
+<link rel="stylesheet" href="landing/font.css">
+<link rel="stylesheet" href="landing/menu.css">
+<link rel="stylesheet" href="landing/style.css">
+<script src="landing/menu.js" defer></script>
+<script src="landing/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="ts-showcase" id="topo">
+  <nav class="menu" data-ts-menu aria-label="Principal">
+    <a href="#topo" rel="home">REA em português</a>
+    <a href="#comecar">Começar</a>
+    <a href="#casos">Casos</a>
+    <a href="#videos">Vídeos</a>
+    <a href="#cuidados">Cuidados</a>
+  </nav>
+  <h1 class="title">Entenda um app por dentro</h1>
+  <p class="context">Guia gratuito para fazer engenharia reversa com o seu agente de IA, sem o código-fonte.</p>
+  <div class="work"><img src="landing/bancada-1536.webp" srcset="landing/bancada-800.webp 800w, landing/bancada-1536.webp 1536w" sizes="(max-width: 760px) 92vw, 66vw" width="1536" height="1024" fetchpriority="high" alt="Um aparelho aberto numa bancada: a placa, os motores e os parafusos separados, com um braço robótico examinando o chip"></div>
+  <div class="action"><a class="btn" href="guia/">Abrir o guia</a></div>
+</header>
+
+<main id="conteudo">
+
+<section class="oque">
+  <h2>Você pergunta. O agente abre o programa e mostra a prova.</h2>
+  <div class="prosa">
+    <p>O REA (Reverse Engineer Anything) é uma ferramenta aberta que liga agentes como Claude Code e Codex a programas que leem executáveis, como o Ghidra, da NSA.</p>
+    <p>Cada resposta diz de onde veio, até onde vale e o que ficou sem resposta. O REA roda na sua máquina. Já o agente de IA pode enviar trechos ao modelo que você usa.</p>
+  </div>
+</section>
+
+<section class="comecar" id="comecar">
+  <h2>Que tipo de app você quer entender?</h2>
+  <form class="tipos" aria-label="Tipo de app">
+    <label><input type="radio" name="tipo" value="electron" checked><span>Electron</span></label>
+    <label><input type="radio" name="tipo" value="nativo"><span>Programa nativo</span></label>
+    <label><input type="radio" name="tipo" value="site"><span>Site</span></label>
+    <label><input type="radio" name="tipo" value="movel"><span>Android ou .NET</span></label>
+  </form>
+  <div class="respostas" aria-live="polite">
+    <article data-tipo="electron">
+      <div><h3>Basta o Node.js</h3>
+      <p>Obsidian, Notion e Slack são assim: o JavaScript vem junto, no arquivo <code>app.asar</code>. O REA lê esse arquivo sem executar o app.</p></div>
+      <div class="cmd"><pre tabindex="0"><code>npx -y rea-agents@latest analyze-javascript-application /caminho/absoluto/app.asar --max-heap-mb 1024 --analysis-timeout-ms 60000 --json</code></pre>
+      <p>Troque o caminho pelo do seu arquivo.</p><button class="btn claro" type="button" data-copia>Copiar comando</button></div>
+    </article>
+    <article data-tipo="nativo">
+      <div><h3>Você precisa de um descompilador</h3>
+      <p>Vale para .exe, .app e jogos. O Ghidra é grátis e aberto, e precisa de Java. Hopper e IDA também funcionam; as versões completas são pagas.</p></div>
+      <div class="cmd"><pre tabindex="0"><code>npx rea-agents setup
+rea doctor --provider ghidra --json</code></pre>
+      <p>O primeiro liga o REA ao agente. O segundo confere se ele achou o Ghidra.</p><button class="btn claro" type="button" data-copia>Copiar comandos</button></div>
+    </article>
+    <article data-tipo="site">
+      <div><h3>Você só vê o que chega ao navegador</h3>
+      <p>O agente observa a página e o que ela envia e recebe. As regras que rodam no servidor continuam fora de alcance.</p></div>
+      <div class="cmd"><pre tabindex="0"><code>npx rea-agents setup</code></pre>
+      <p>O setup mostra o plano e pergunta antes de mudar a configuração.</p><button class="btn claro" type="button" data-copia>Copiar comando</button></div>
+    </article>
+    <article data-tipo="movel">
+      <div><h3>Cada formato tem o seu analisador</h3>
+      <p>APK e DLL não seguem o caminho do Electron nem o do Ghidra. Ligue o REA ao agente e pergunte o que falta instalar para o seu arquivo.</p></div>
+      <div class="cmd"><pre tabindex="0"><code>npx rea-agents setup</code></pre>
+      <p>O setup mostra o plano e pergunta antes de mudar a configuração.</p><button class="btn claro" type="button" data-copia>Copiar comando</button></div>
+    </article>
+  </div>
+  <p class="nota">Requer Node.js 22.19+, 24.11+ ou 26+. <a href="guia/#guia">Ver os quatro passos completos</a></p>
+</section>
+
+<section class="limite">
+  <h2>O que está no seu computador dá para ler. O servidor, não.</h2>
+  <div class="lados">
+    <div class="dentro"><h3>Ao seu alcance</h3><p>Interface e atalhos, abertura de arquivos, busca local, exportação e o que o app envia pela rede.</p></div>
+    <div class="fora"><h3>Fora do alcance</h3><p>Contas, banco de dados, preços, sincronização e modelos de IA da empresa.</p></div>
+  </div>
+  <p class="nota">Se a função que você mais usa depende da nuvem, a sua versão vai precisar de outro serviço no lugar. <a href="guia/#servidor">Entender esse limite</a></p>
+</section>
+
+<section class="pedido" id="pedido">
+  <div class="campos">
+    <h2>Monte o seu primeiro pedido</h2>
+    <p>Pergunte sobre uma função que você consegue ver e testar. “Reverta o app” rende uma resposta vaga.</p>
+    <form id="form-pedido">
+      <label for="f-app">App</label>
+      <input id="f-app" type="text" value="Obsidian" autocomplete="off" maxlength="60">
+      <label for="f-func">Função</label>
+      <input id="f-func" type="text" value="a busca rápida (Ctrl+O)" autocomplete="off" maxlength="120">
+      <fieldset><legend>Resultado</legend>
+        <label><input type="radio" name="fim" value="relatorio" checked> Só o relatório</label>
+        <label><input type="radio" name="fim" value="versao"> Relatório e a minha versão</label>
+      </fieldset>
+    </form>
+  </div>
+  <div class="papel">
+    <h3 id="t-pedido">Pedido para colar no agente</h3>
+    <p id="saida" aria-labelledby="t-pedido">Use o REA para entender como funciona a busca rápida (Ctrl+O) no app Obsidian.
+Resumo primeiro. Rastreie só essa função.
+Marque cada achado como visto, inferido ou desconhecido.
+Explique em português simples. Não construa nada ainda.</p>
+    <button class="btn" type="button" data-copia="saida">Copiar pedido</button>
+  </div>
+  <dl class="marcas">
+    <div><dt>Visto</dt><dd>Está nos arquivos, com o trecho citado.</dd></div>
+    <div><dt>Inferido</dt><dd>É uma dedução. Falta testar.</dd></div>
+    <div><dt>Desconhecido</dt><dd>O REA não alcança. Você decide o que fazer.</dd></div>
+  </dl>
+</section>
+
+<section class="teste" id="teste">
+  <h2>O app que travava agora termina em 94,5 segundos</h2>
+  <p class="intro">Testamos o mesmo app Electron, no mesmo servidor, em duas versões do REA.</p>
+  <figure>
+    <div class="barra"><span class="rot">REA 6.3.0</span><span class="tira longa"></span><span class="val">Mais de 20 min, sem terminar</span></div>
+    <div class="barra"><span class="rot">REA 6.4.0</span><span class="tira curta"></span><span class="val">94,5 s</span></div>
+    <figcaption>Tempo na mesma escala. A barra de cima para nos 20 minutos; o processo foi encerrado à força.</figcaption>
+  </figure>
+  <div class="prosa"><p>A 6.4.0 leu 202 arquivos JavaScript sem falhas, com pico de 1,26 GB de memória. O arquivo que travava teve só uma parte analisada, e o relatório declarou isso entre 377 limitações.</p>
+  <p><a href="guia/#teste64">Ver o teste e repetir do mesmo jeito</a></p></div>
+</section>
+
+<section class="casos" id="casos">
+  <h2>Um jogo dos anos 90, refeito função por função</h2>
+  <figure class="dx">
+    <svg viewBox="0 0 440 120" role="img" aria-label="528 quadrados, um por função: 140 idênticas ao original, 143 reescritas mas ainda não idênticas e 245 por fazer">
+      <defs>
+        <pattern id="pa" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="8" height="8" fill="#ec9560"/></pattern>
+        <pattern id="pb" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="1.6" y="1.6" width="6.8" height="6.8" fill="none" stroke="#ec9560" stroke-width="1.2"/></pattern>
+        <pattern id="pc" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="3.5" y="3.5" width="3" height="3" fill="#7fa394"/></pattern>
+      </defs>
+      <path fill="url(#pa)" d="M0 0H440V30H80V40H0Z"/>
+      <path fill="url(#pb)" d="M80 30H440V60H190V70H0V40H80Z"/>
+      <path fill="url(#pc)" d="M190 60H440V120H0V70H190Z"/>
+    </svg>
+    <figcaption><ul>
+      <li class="k1"><b>140</b> idênticas ao original, byte a byte</li>
+      <li class="k2"><b>143</b> reescritas, ainda não idênticas</li>
+      <li class="k3"><b>245</b> por fazer</li>
+    </ul></figcaption>
+  </figure>
+  <p class="intro">DX-Ball 1.07, com REA e Ghidra. São 528 funções candidatas, contadas no <a href="https://github.com/N0zoM1z0/dx-ball">repositório do projeto</a> em 10/10/2026.</p>
+  <div class="outros">
+    <div><h3>Um botão para o fone de ouvido</h3><p>Em cerca de 30 minutos de idas e vindas, um usuário criou um app próprio só para ligar a redução de vento.</p></div>
+    <div><h3>Um cofre sem nomes de função</h3><p>O agente achou a função certa entre mais de 242, recuperou as três regras do código e abriu o cofre do desafio.</p></div>
+  </div>
+  <p><a href="guia/#exemplos">Ver todos os casos</a></p>
+</section>
+
+<section class="videos" id="videos">
+  <h2>Prefere assistir?</h2>
+  <a class="v grande" href="videos/#na-pratica"><img src="landing/video-pratica.webp" width="960" height="540" loading="lazy" alt=""><span><b>REA na prática</b> Clone um app em quatro passos. 2&nbsp;min</span></a>
+  <div class="lista">
+    <a class="v" href="videos/#completo"><img src="landing/video-completo.webp" width="960" height="540" loading="lazy" alt=""><span><b>A IA que faz engenharia reversa</b> A visão geral, com capítulos. 6&nbsp;min</span></a>
+    <a class="v" href="videos/#servidor"><img src="landing/video-servidor.webp" width="960" height="540" loading="lazy" alt=""><span><b>Lê o app, não o servidor</b> O que vaza e o que fica protegido. 1&nbsp;min&nbsp;36&nbsp;s</span></a>
+    <a class="v" href="videos/#tecnico"><img src="landing/video-tecnico.webp" width="960" height="540" loading="lazy" alt=""><span><b>REA por dentro</b> Arquitetura, evidência e limites</span></a>
+  </div>
+</section>
+
+<section class="quem">
+  <h2>Vale a pena para você?</h2>
+  <div><h3>Sim, se você quer</h3><ul>
+    <li>entender como um bom app resolve um problema</li>
+    <li>ver o que os seus programas mandam para fora</li>
+    <li>recuperar a lógica de um programa seu sem o código</li>
+    <li>estudar ou preservar software antigo</li></ul></div>
+  <div><h3>Não, se você espera</h3><ul>
+    <li>evitar o terminal por completo</li>
+    <li>copiar o produto de um concorrente</li>
+    <li>abrir programas com proteção pesada</li></ul>
+    <p>Não programa? O guia tem <a href="guia/#leigo">um roteiro para Windows, passo a passo</a>.</p></div>
+</section>
+
+<section class="cuidados" id="cuidados">
+  <h2>Antes de abrir um programa</h2>
+  <dl>
+    <div><dt>Confira se você pode</dt><dd>Muitas licenças proíbem engenharia reversa. Fique com programas seus, código aberto, desafios de segurança e o que você tem autorização para testar.</dd></div>
+    <div><dt>Isole o que for estranho</dt><dd>O REA não é uma sandbox. Se ele executar o programa, será com as suas permissões. Use uma máquina isolada e mantenha as aprovações do agente ligadas.</dd></div>
+    <div><dt>Atualize com frequência</dt><dd>O projeto muda quase todo dia. Rode <code>rea update</code> antes de relatar um problema.</dd></div>
+  </dl>
+</section>
+
+<section class="fim">
+  <img src="landing/placa.webp" width="720" height="480" loading="lazy" alt="Detalhe da placa do aparelho, com o chip exposto e a bobina de cobre ao lado">
+  <div><h2>Comece por uma função</h2>
+  <p>O guia vai da instalação ao teste da sua versão. É gratuito e não pede cadastro.</p>
+  <a class="btn" href="guia/">Abrir o guia</a>
+  <p class="linguas">Também em <a href="guia/en/" hreflang="en" lang="en">English</a> e <a href="guia/es/" hreflang="es" lang="es">Español</a></p></div>
+</section>
+</main>
+
+<footer>
+  <p>Guia independente, sem vínculo com os autores do REA. Não é aconselhamento jurídico.</p>
+  <p><a href="https://github.com/morluto/rea">REA no GitHub</a> <a href="https://github.com/inematds/rea-engenharia-reversa">Código deste guia</a> <a href="https://inema.club">INEMA.CLUB</a></p>
+</footer>
+<div id="aviso" role="status"></div>
+</body>
+</html>
