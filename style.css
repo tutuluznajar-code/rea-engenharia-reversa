@@ -171,3 +171,5 @@ footer{grid-template-columns:minmax(0,1fr);background:var(--noite);padding:clamp
 .faq summary::after{content:'';flex:none;width:18px;height:18px;background:linear-gradient(var(--vinho),var(--vinho)) 50%/18px 2.5px no-repeat,linear-gradient(var(--vinho),var(--vinho)) 50%/2.5px 18px no-repeat}.faq [open]>summary::after{background-size:18px 2.5px,0 0}
 .faq details{border-bottom:1.5px solid #79201a40}.faq details p{padding:0 2.5rem 1.4rem 0;max-width:34em}[dir=rtl] .faq details p{padding:0 0 1.4rem 2.5rem}
 @media (max-width:800px){.faq{grid-template-columns:minmax(0,1fr)}.faq h2{font-size:12vw}}
+.instafixo{bottom:calc(max(1rem,env(safe-area-inset-bottom)) + 72px);background:#b92b74}
+@media (max-width:800px){.zapfixo{width:52px;height:52px}.zapfixo svg{width:28px;height:28px}.instafixo{bottom:calc(max(1rem,env(safe-area-inset-bottom)) + 62px)}.pilula{min-height:52px;right:calc(max(1rem,env(safe-area-inset-right)) + 62px);max-width:calc(100vw - 2rem - 62px)}.capa::after{height:8svh}}
