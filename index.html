@@ -12,10 +12,10 @@
 <link rel="preload" href="familjen.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(matchMedia('(prefers-reduced-motion:no-preference) and (min-height:500px)').matches)document.documentElement.classList.add('anima')</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-80%20-96%20794%20794%22%20color%3D%22%23fbf1e8%22%20fill%3D%22%23fbf1e8%22%3E%3Crect%20x%3D%22-80%22%20y%3D%22-96%22%20width%3D%22794%22%20height%3D%22794%22%20rx%3D%22170%22%20fill%3D%22%2379201a%22/%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M0%20301a317%20301%200%201%200%20634%200a317%20301%200%201%200-634%200ZM172%20301a145%20186%200%201%200%20290%200a145%20186%200%201%200-290%200Z%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%2242%22%20d%3D%22M311%20100C292%20190%20298%20225%20314%20272C334%20325%20346%20375%20321%20500%22/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=12">
-<script src="config.js?v=12" defer></script>
-<script src="textos.js?v=12" defer></script>
-<script src="app.js?v=12" defer></script>
+<link rel="stylesheet" href="style.css?v=13">
+<script src="config.js?v=13" defer></script>
+<script src="textos.js?v=13" defer></script>
+<script src="app.js?v=13" defer></script>
 </head>
 <body>
 <a class="pular" href="#conteudo" data-t="pular">Pular para o conteúdo</a>
@@ -77,12 +77,29 @@
   <p data-t="quemT">Revolucionando e desenvolvendo o mercado de café.</p>
 </section>
 
+<section class="faq" id="perguntas">
+  <h2 data-t="faq">Perguntas frequentes</h2>
+  <div>
+    <details open><summary data-t="fq1">Como faço um pedido?</summary><p data-t="fr1">Escolha a cor e a quantidade de cada produto e envie a lista pelo WhatsApp ou por e-mail.</p></details>
+    <details><summary data-t="fq3">Quais são os tamanhos e as cores dos potes?</summary><p data-t="fr3">300 g, 750 g, 1 kg, 2 kg. Marrom, branco, transparente.</p></details>
+    <details><summary data-t="fq4">Como os potes protegem o café?</summary><p data-t="tese">Nossas embalagens são herméticas, fáceis de manusear e preservam as características originais do grão.</p></details>
+    <details><summary data-t="fq2">Posso pedir cores diferentes?</summary><p data-t="fr2">Sim. Escolha uma cor e a quantidade, depois faça o mesmo com a próxima cor.</p></details>
+    <details><summary data-t="fq5">Como fico sabendo o preço e o prazo?</summary><p data-t="fr5">Informe a quantidade e a sua cidade no pedido. O preço e o prazo vêm na resposta.</p></details>
+  </div>
+</section>
+
 <section class="contato" id="contato">
   <div class="cab2"><h2 data-t="conH">Inove a forma que você armazena seus grãos de café</h2><a class="btn vinho" id="fale" href="https://wa.me/5513992034313?text=Ol%C3%A1%2C%20Ogando!%20Gostaria%20de%20falar%20com%20voc%C3%AAs." target="_blank" rel="noopener" data-t="fale">Fale conosco</a><div class="zap"><p>WhatsApp <span dir="ltr">(13) 99203-4313</span></p><p><a class="btn vinho" id="falemail" href="mailto:ogandoembalagem@gmail.com" data-t="falaMail">Fale por e-mail</a></p><p><a class="end" href="mailto:ogandoembalagem@gmail.com">ogandoembalagem@gmail.com</a></p></div></div>
   <div class="pedido" id="pedido">
     <h3 data-t="orc">Seu orçamento</h3>
     <ul id="lista"></ul>
     <p id="texto"></p>
+    <fieldset class="dados"><legend data-t="dados">Seus dados (opcional)</legend>
+      <label><span data-t="nomeC">Nome</span><input id="d-nome" autocomplete="name" maxlength="80"></label>
+      <label><span data-t="empresa">Empresa</span><input id="d-empresa" autocomplete="organization" maxlength="80"></label>
+      <label class="larga"><span data-t="cidade">Cidade e país</span><input id="d-cidade" maxlength="80"></label>
+      <div class="uso larga"><label><input type="checkbox" value="proprio"><span data-t="proprio">Uso próprio</span></label><label><input type="checkbox" value="revenda"><span data-t="revenda">Revenda</span></label></div>
+    </fieldset>
     <div class="acoes"><a class="btn vinho" id="enviar" hidden></a><a class="btn vinho" id="mail" hidden data-t="porMail">Enviar por e-mail</a><button class="btn contorno" type="button" id="copiar" data-t="copiar">Copiar mensagem</button></div>
     <p class="estado" role="status"></p>
   </div>
@@ -102,6 +119,7 @@
   <ul></ul>
   <p role="status"></p>
 </dialog>
+<a class="zapfixo" id="zapfixo" href="https://wa.me/5513992034313" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
 <a class="pilula" href="#contato" hidden></a>
 </body>
 </html>

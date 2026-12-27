@@ -153,3 +153,21 @@ footer{grid-template-columns:minmax(0,1fr);background:var(--noite);padding:clamp
 @media (min-width:801px){[dir=rtl] .palco{right:auto;left:-9vw}[dir=rtl] .cusp>div{right:auto;left:var(--lado)}}
 @media (max-width:800px){[dir=rtl] .trilho{direction:ltr}[dir=rtl] .quem h2 img{margin:-1vw -6.5vw 1rem 0}
 .idiomas{width:100vw;height:88vh;height:88dvh;margin:auto 0 0;border-radius:28px 28px 0 0}.idiomas ul{padding-bottom:max(1.5rem,env(safe-area-inset-bottom))}}
+/* venda: WhatsApp fixo, ficha do produto e dados do pedido */
+.zapfixo{position:fixed;z-index:11;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;background:#128c4b;color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px #200c0859;transition:transform .16s var(--sai)}.zapfixo:active{transform:scale(.95)}.zapfixo svg{width:32px;height:32px}.zapfixo[hidden]{display:none}
+.pilula{right:calc(max(1rem,env(safe-area-inset-right)) + 72px);min-height:60px;display:inline-flex;align-items:center;max-width:calc(100vw - 2rem - 72px)}.pilula[hidden]{display:none}
+.perguntar{display:inline-flex;align-items:center;min-height:44px;font-size:1rem;font-weight:500;line-height:1.25;text-underline-offset:.25em;max-width:17rem}.fila .perguntar{justify-content:center;text-align:center}
+.ficha{margin:.4rem 0 0;width:min(100%,17rem);font-size:1rem;line-height:1.35}.ficha div{display:flex;justify-content:space-between;gap:1rem;padding:.35em 0}.ficha dt{opacity:.8}.ficha dd{margin:0;font-weight:600;text-align:end}
+.dados{border:0;margin:1.6rem 0 1.4rem;padding:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 1rem;max-width:36rem}.dados legend{font-weight:600;padding:0 0 .8rem}
+.dados>label{display:grid;gap:.3rem;font-size:1rem;align-content:end}.larga{grid-column:1/-1}
+.dados label>input:not([type=checkbox]){appearance:none;width:100%;min-width:0;min-height:52px;padding:.6em 1em;border:2px solid #79201a80;border-radius:16px;background:var(--creme);color:var(--noite);font:inherit;font-size:max(1rem,16px)}
+.uso{display:flex;flex-wrap:wrap;gap:.6rem}.uso label{display:inline-flex;align-items:center;gap:.6em;min-height:48px;padding:.4em 1.2em .4em .9em;border:2px solid #79201a80;border-radius:99px;cursor:pointer;font-size:1rem}.uso input{width:20px;height:20px;margin:0;accent-color:var(--vinho)}.uso label:has(:checked){border-color:var(--vinho);background:var(--creme);font-weight:600}
+@media (max-width:26rem){.dados{grid-template-columns:minmax(0,1fr)}}
+.dados{width:100%;box-sizing:border-box}
+/* perguntas frequentes */
+.faq{background:var(--creme);color:var(--noite);padding:clamp(4.5rem,8vw,9rem) var(--lado);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:2rem clamp(2rem,5vw,6rem);align-items:start}
+.faq h2{font-size:clamp(3rem,6.2vw,7rem)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1.2rem;min-height:64px;padding:.7rem 0;font-weight:600;font-size:clamp(1.1875rem,1.5vw,1.625rem);line-height:1.25}.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'';flex:none;width:18px;height:18px;background:linear-gradient(var(--vinho),var(--vinho)) 50%/18px 2.5px no-repeat,linear-gradient(var(--vinho),var(--vinho)) 50%/2.5px 18px no-repeat}.faq [open]>summary::after{background-size:18px 2.5px,0 0}
+.faq details{border-bottom:1.5px solid #79201a40}.faq details p{padding:0 2.5rem 1.4rem 0;max-width:34em}[dir=rtl] .faq details p{padding:0 0 1.4rem 2.5rem}
+@media (max-width:800px){.faq{grid-template-columns:minmax(0,1fr)}.faq h2{font-size:12vw}}

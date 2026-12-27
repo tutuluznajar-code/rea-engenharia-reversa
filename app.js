@@ -13,7 +13,11 @@ const nome = (k, t = textos()) => {
   return c ? `${n}, ${t['c' + c]}` : n;
 };
 const total = () => Object.values(pedido).reduce((a, b) => a + b, 0);
-const pedir = t => total() ? `${t.ola}\n${CHAVES.filter(k => pedido[k]).map(k => `${pedido[k]} × ${nome(k, t)}`).join('\n')}` : t.vazio;
+// Dados da pessoa: só entram na mensagem; o site não guarda
+const dados = t => [['nomeC', '#d-nome'], ['empresa', '#d-empresa'], ['cidade', '#d-cidade']].map(([k, s]) => [t[k], $(s).value.trim()]).filter(x => x[1]).map(x => x.join(': '))
+  .concat($$('.uso input:checked').map(i => t[i.value]));
+const pedir = t => { const d = dados(t); return itens(t) + (d.length ? `\n\n${d.join('\n')}` : ''); };
+const itens = t => total() ? `${t.ola}\n${CHAVES.filter(k => pedido[k]).map(k => `${pedido[k]} × ${nome(k, t)}`).join('\n')}` : t.vazio;
 // Fora de português, inglês e espanhol, a mensagem leva também a versão em português, para a Ogando entender
 const dupla = f => ['pt', 'en', 'es'].includes(lingua) ? f(t) : `${f(t)}\n\n[${T.pt.idioma}: ${IDIOMAS[lingua]}]\n${f(T.pt)}`;
 const mensagem = () => dupla(pedir);
@@ -22,6 +26,7 @@ const mensagem = () => dupla(pedir);
 function montar(caixa) {
   const item = caixa.dataset.item, k = () => chave(item);
   caixa.innerHTML = (escolha[item] ? `<span class="cor"></span><div class="cores" role="group">${CORES.map(c => `<button type="button" class="c-${c}" data-cor="${c}"><i></i><b></b></button>`).join('')}</div>` : '') + '<span class="rotulo" aria-hidden="true"></span><span class="conta"><button type="button" class="menos">−</button><input type="number" min="0" max="99999" inputmode="numeric"><button type="button" class="mais">+</button></span>';
+  if (!caixa.parentElement.dataset.k) caixa.insertAdjacentHTML('beforeend', '<dl class="ficha" hidden></dl><a class="perguntar" target="_blank" rel="noopener"></a>');
   const campo = caixa.querySelector('input');
   const por = n => { pedido[k()] = Math.min(99999, Math.max(0, Math.floor(+n || 0))); atualizar(); };
   caixa.querySelector('.menos').onclick = () => por(pedido[k()] - 1);
@@ -67,11 +72,21 @@ function atualizar() {
     c.querySelector('.menos').setAttribute('aria-disabled', !n);
     c.querySelector('.menos').setAttribute('aria-label', `${t.menos}: ${nome(k)}`);
     c.querySelector('.mais').setAttribute('aria-label', `${t.mais}: ${nome(k)}`);
+    const ficha = c.querySelector('.ficha');
+    if (ficha) {
+      const info = Object.entries(C.produtos?.[item] || {}).filter(x => x[1]);
+      ficha.hidden = !info.length;
+      ficha.replaceChildren(...info.map(([q, v]) => { const l = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = t[q]; b.textContent = v; l.append(a, b); return l; }));
+      const link = c.querySelector('.perguntar'); link.hidden = !C.whatsapp; link.textContent = t.perg; link.setAttribute('aria-label', `${t.perg}: ${nome(k)}`);
+      link.href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(dupla(x => `${x.oi.split(/[!！。]/)[0]}! ${nome(k, x)}. ${x.preco}? ${x.medidas}? ${x.prazo}?`))}`;
+    }
     const i = c.querySelector('input'); i.value = n; i.setAttribute('aria-label', `${t.qtd}: ${nome(k)}`);
   });
   $('#texto').textContent = tem.length ? '' : t.vz;
   const p = $('.pilula'); p.hidden = !tem.length; p.textContent = `${t.pil} (${total()})`;
-  const m = mensagem(), a = $('#enviar');
+  const m = mensagem(), a = $('#enviar'), fixo = $('#zapfixo');
+  // o botão fixo já leva o orçamento quando a pessoa escolheu algo
+  fixo.hidden = !C.whatsapp; fixo.href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(total() ? m : dupla(x => x.oi))}`; fixo.setAttribute('aria-label', `${t.fale}: WhatsApp`);
   const z = $('#fale');
   z.href = C.whatsapp ? `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(dupla(x => x.oi))}` : '#pedido';
   if (C.email) {
@@ -86,6 +101,7 @@ function atualizar() {
 }
 function idioma(l, guardar = true) {
   t = T[l]; lingua = l;
+  t.fr3 = `${Object.values(ITENS).filter(Boolean).join(' / ')}: ${CORES.map(c => t['c' + c]).join(' / ')}`;
   const raiz = document.documentElement;
   raiz.dir = t.rtl ? 'rtl' : 'ltr'; raiz.classList.toggle('sis', !!t.sis); raiz.classList.toggle('alta', !!t.alta);
   $('#idioma-atual').textContent = IDIOMAS[l]; $('#abre-idioma').setAttribute('aria-label', `${t.idioma}: ${IDIOMAS[l]}`);
@@ -100,6 +116,10 @@ function idioma(l, guardar = true) {
   if (guardar) guarda.por('ogando-idioma', l); atualizar(); ajustar();
 }
 $$('.passo').forEach(montar);
+$('.dados').addEventListener('input', e => {
+  if (e.target.checked) $$('.uso input').forEach(i => { if (i !== e.target) i.checked = false; });
+  atualizar();
+});
 
 // Títulos enormes: cada idioma tem palavras de tamanho diferente, então a letra diminui só o necessário para caber
 function ajustar() {
@@ -110,7 +130,7 @@ function ajustar() {
     const w = e.getBoundingClientRect().width; e.style.width = e.style.maxWidth = e.style.overflowWrap = '';
     if (w > max) e.style.fontSize = `${parseFloat(getComputedStyle(e).fontSize) * max / w * .985}px`;
   };
-  caber($('.cusp h2'), cheia * 1.02); caber($('.potes h2'), celular ? cheia : largura * .52); caber($('.contato h2'), cheia);
+  caber($('.cusp h2'), cheia * 1.02); caber($('.potes h2'), celular ? cheia : largura * .52); caber($('.contato h2'), cheia); caber($('.faq h2'), celular ? cheia : largura * .36);
   caber($('.bandeja h2'), celular ? cheia : cheia - 26 * rem);
   const h = $('.frase h1'); caber(h, celular ? cheia : largura * .5);
   // no celular o título ocupa no máximo três linhas, para a bandeja caber na primeira tela
@@ -129,7 +149,7 @@ let pedida = 0;
 const trocar = l => new Promise(ok => {
   const n = ++pedida, usar = () => { if (n === pedida) idioma(l); ok(true); };
   if (T[l]) return usar();
-  const s = document.createElement('script'); s.src = `idiomas/${l}.js?v=12`; s.onload = usar; s.onerror = () => { s.remove(); ok(false); }; document.head.append(s);
+  const s = document.createElement('script'); s.src = `idiomas/${l}.js?v=13`; s.onload = usar; s.onerror = () => { s.remove(); ok(false); }; document.head.append(s);
 });
 const simples = x => x.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
 const nomeEm = (l, em) => { try { return new Intl.DisplayNames([em], { type: 'language' }).of(l === 'fil' ? 'tl' : l) || ''; } catch { return ''; } };
