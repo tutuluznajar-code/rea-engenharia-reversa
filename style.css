@@ -88,7 +88,7 @@ section{position:relative}
 .quem p{font-size:clamp(1.75rem,3.5vw,4rem);line-height:1.1;letter-spacing:-.02em;padding:0 var(--lado);margin-left:auto;max-width:19em}
 
 .contato{grid-template-rows:auto auto 1fr;background:var(--areia);color:var(--noite);overflow:clip;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3rem clamp(2rem,5vw,6rem);padding:clamp(4.5rem,8vw,9rem) var(--lado)}
-.cab2{display:contents}.cab2 h2{grid-column:1/-1}#fale{grid-column:1;justify-self:start;align-self:start}.zap{grid-column:1;margin-top:-2.2rem;font-weight:600;overflow-wrap:anywhere}.zap span{user-select:all}.zap a{display:inline-block;padding:.65em 0;text-underline-offset:.25em}
+.cab2{display:contents}.cab2 h2{grid-column:1/-1}#fale{grid-column:1;justify-self:start;align-self:start}.zap{grid-column:1;margin-top:-2.2rem;font-weight:600;overflow-wrap:anywhere}.zap span{user-select:all}.zap .btn{margin-top:1.4rem}.btn.contorno{background:none;color:var(--vinho);box-shadow:inset 0 0 0 2px var(--vinho)}.zap .end{display:inline-block;padding:.65em 0;text-underline-offset:.25em}
 .cab2 h2{font-size:clamp(2.75rem,6.4vw,8.5rem);max-width:12em}
 .pedido{grid-column:2;grid-row:2/4;display:grid;gap:1.25rem;align-content:start;justify-items:start}
 .pedido h3{font-size:clamp(1.5rem,2vw,2.25rem);font-weight:600;letter-spacing:-.02em}

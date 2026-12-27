@@ -70,6 +70,10 @@ function atualizar() {
   const m = mensagem(), a = $('#enviar');
   const z = $('#fale');
   z.href = C.whatsapp ? `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t.oi)}` : '#pedido';
+  if (C.email) {
+    const carta = (assunto, corpo) => `mailto:${C.email}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo.replace(/\n/g, '\r\n'))}`;
+    $('#falemail').href = carta(t.contatoMail, t.oi); $('#mail').href = carta(t.assunto, m); $('#mail').hidden = !C.whatsapp;
+  }
   if (C.whatsapp || C.email) {
     a.hidden = false; a.textContent = C.whatsapp ? t.wpp : t.porMail;
     a.href = C.whatsapp ? `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(m)}`
