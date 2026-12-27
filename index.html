@@ -10,15 +10,17 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#79201a">
 <link rel="preload" href="familjen.woff2" as="font" type="font/woff2" crossorigin>
+<script>if(matchMedia('(prefers-reduced-motion:no-preference) and (min-height:500px)').matches)document.documentElement.classList.add('anima')</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-80%20-96%20794%20794%22%20color%3D%22%23fbf1e8%22%20fill%3D%22%23fbf1e8%22%3E%3Crect%20x%3D%22-80%22%20y%3D%22-96%22%20width%3D%22794%22%20height%3D%22794%22%20rx%3D%22170%22%20fill%3D%22%2379201a%22/%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M0%20301a317%20301%200%201%200%20634%200a317%20301%200%201%200-634%200ZM172%20301a145%20186%200%201%200%20290%200a145%20186%200%201%200-290%200Z%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%2242%22%20d%3D%22M311%20100C292%20190%20298%20225%20314%20272C334%20325%20346%20375%20321%20500%22/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=7">
-<script src="config.js?v=7" defer></script>
-<script src="textos.js?v=7" defer></script>
-<script src="app.js?v=7" defer></script>
+<link rel="stylesheet" href="style.css?v=8">
+<script src="config.js?v=8" defer></script>
+<script src="textos.js?v=8" defer></script>
+<script src="app.js?v=8" defer></script>
 </head>
 <body>
 <a class="pular" href="#conteudo" data-t="pular">Pular para o conteúdo</a>
-<header class="capa" id="topo">
+<div class="cena" id="topo">
+<header class="capa">
   <div class="barra">
     <a class="marca" href="#topo" aria-label="Ogando"><svg viewBox="0 0 634 602" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M0 301a317 301 0 1 0 634 0a317 301 0 1 0-634 0ZM172 301a145 186 0 1 0 290 0a145 186 0 1 0-290 0Z"/><path fill="none" stroke="currentColor" stroke-width="42" d="M311 100C292 190 298 225 314 272C334 325 346 375 321 500"/></svg><span aria-hidden="true">gando</span></a>
     <nav aria-label="Principal" data-ta="nav">
@@ -34,7 +36,7 @@
   </div>
   <div class="palco">
     <img src="img/hero.webp" width="1300" height="1400" fetchpriority="high" data-alt="a1" alt="Bandeja de prova branca cheia de grãos de café cru, em frente a um pote branco com tampa">
-    <video src="img/graos.mp4" width="900" height="970" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+    <canvas width="900" height="970" aria-hidden="true"></canvas>
   </div>
   <div class="frase">
     <h1 data-t="h1">Transforme a forma que você armazena seus grãos de café</h1>
@@ -42,6 +44,7 @@
     <a class="btn" href="#catalogo" data-t="ver">Veja nosso catálogo</a>
   </div>
 </header>
+</div>
 
 <main id="conteudo">
 <section class="tese"><p id="tese">Nossas embalagens são herméticas, fáceis de manusear e preservam as características originais do grão.</p></section>

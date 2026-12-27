@@ -129,14 +129,44 @@ const andar = n => {
 $('.volta').onclick = () => andar(-1); $('.vai').onclick = () => andar(1);
 fila.addEventListener('scroll', setas, { passive: true }); addEventListener('resize', setas); setas();
 
-// Chuva de grãos: toca uma vez e termina na foto parada
-const v = $('.palco video');
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) v.remove();
-else {
-  const fim = () => v.classList.remove('toca');
-  v.addEventListener('playing', () => v.classList.add('toca'));
-  v.addEventListener('ended', fim); v.addEventListener('error', fim);
-  v.play().catch(fim);
+// Queda dos grãos: a abertura fica presa na tela e o café cai conforme a pessoa rola
+if (document.documentElement.classList.contains('anima')) {
+  const N = 67, cena = $('.cena'), capa = $('.capa'), tela = $('.palco canvas'), g = tela.getContext('2d'), quadros = [];
+  let visto = 0, desenhado = null, rodando = false;
+  const parar = () => document.documentElement.classList.remove('anima');
+  const meta = () => {
+    const curso = cena.offsetHeight - capa.offsetHeight;
+    return curso > 0 ? Math.min(1, Math.max(0, -cena.getBoundingClientRect().top / (curso * .88))) : 1;
+  };
+  const pintar = () => {
+    const n = Math.round(visto * (N - 1));
+    // enquanto carrega, usa o quadro pronto mais próximo
+    let q = null; for (let d = 0; d < N && !q; d++) q = quadros[n - d] || quadros[n + d];
+    if (!q || q === desenhado) return;
+    g.clearRect(0, 0, tela.width, tela.height); g.drawImage(q, 0, 0, tela.width, tela.height); desenhado = q;
+  };
+  const passo = () => {
+    const m = meta(); visto += (m - visto) * .14;
+    if (Math.abs(m - visto) < .002) visto = m;
+    pintar();
+    if (visto !== m) requestAnimationFrame(passo); else rodando = false;
+  };
+  const andarCena = () => { if (!rodando) { rodando = true; requestAnimationFrame(passo); } };
+  // se o texto ampliado deixar a abertura maior que a tela, ela rola até o fim antes de prender
+  const medir = () => { capa.style.top = `${Math.min(0, innerHeight - capa.offsetHeight)}px`; andarCena(); };
+  const carregar = async k => {
+    const i = new Image(); i.src = `img/queda/${String(k).padStart(2, '0')}.webp`;
+    await i.decode(); quadros[k] = i; desenhado = null; andarCena();
+  };
+  visto = meta();
+  addEventListener('scroll', andarCena, { passive: true }); addEventListener('resize', medir); medir();
+  (async () => {
+    try { await carregar(Math.round(visto * (N - 1))); } catch { parar(); return; }
+    // primeiro um em cada seis, depois os que faltam
+    const ordem = [...Array(N).keys()].sort((a, b) => (a % 6 ? 1 : 0) - (b % 6 ? 1 : 0) || a - b).filter(k => !quadros[k]);
+    const puxar = async () => { while (ordem.length) await carregar(ordem.shift()).catch(() => {}); };
+    await Promise.all([1, 2, 3, 4].map(puxar));
+  })();
 }
 // A pílula some quando o orçamento já está na tela
 new IntersectionObserver(([e]) => $('.pilula').classList.toggle('some', e.isIntersecting)).observe($('.pedido'));

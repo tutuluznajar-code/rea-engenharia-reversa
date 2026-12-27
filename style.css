@@ -17,7 +17,7 @@ section{position:relative}
 @media (hover:hover){.btn:hover,.incluir:hover{background:#fff}.vinho:hover{background:#5c1510}}
 
 /* abertura */
-.capa{position:relative;overflow-x:clip;isolation:isolate;min-height:max(100svh,40rem);display:flex;flex-direction:column}
+.capa{position:relative;overflow:clip;isolation:isolate;min-height:max(100svh,40rem);display:flex;flex-direction:column}
 .barra{display:flex;align-items:center;gap:.3rem 2.25rem;padding:1.25rem var(--lado);z-index:3}
 .marca{display:inline-flex;align-items:center;gap:.05em;line-height:1;font-size:clamp(1.75rem,2.3vw,2.5rem);font-weight:700;letter-spacing:-.045em;text-decoration:none;margin-right:auto}
 .marca svg{height:.88em;width:auto}
@@ -29,9 +29,11 @@ section{position:relative}
 .frase p{max-width:25em}
 .palco{position:absolute;z-index:-1;right:-3vw;bottom:-7svh;height:112svh;aspect-ratio:1300/1400}
 .palco>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.palco video{opacity:0;transition:opacity .5s;-webkit-mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000),linear-gradient(#0000,#000 5%,#000 91%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000),linear-gradient(#0000,#000 5%,#000 91%,#0000);mask-composite:intersect}
-.palco video.toca{opacity:1;transition:none}
-.palco:has(.toca) img{opacity:0}
+.palco canvas{display:none}
+.anima .cena{height:300svh}
+.anima .capa{position:sticky;top:0;height:max(100svh,40rem)}
+.frase{position:relative;z-index:1}.capa::after{content:'';position:absolute;z-index:0;inset:auto 0 0;height:13svh;background:linear-gradient(#79201a00,var(--vinho));pointer-events:none}
+.anima .palco canvas{display:block;-webkit-mask:linear-gradient(90deg,#0000,#000 6%,#000 94%,#0000),linear-gradient(#0000,#000 4%,#000 94%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 6%,#000 94%,#0000),linear-gradient(#0000,#000 4%,#000 94%,#0000);mask-composite:intersect}.anima .palco img{opacity:0}
 
 .tese{padding:clamp(7rem,17vw,16rem) var(--lado) clamp(6rem,14vw,14rem)}
 .tese p{font-size:clamp(2.125rem,5.7vw,7rem);line-height:1.04;letter-spacing:-.03em;font-weight:500;max-width:17em}
@@ -107,10 +109,11 @@ footer{grid-template-columns:minmax(0,1fr);background:var(--noite);padding:clamp
   .tese p{font-size:min(8.8vw,3.75rem)}.acoes,.passo{max-width:100%}.btn,.incluir{max-width:min(100%,100vw - 2*var(--lado));overflow-wrap:anywhere}.cusp>div{min-width:0;max-width:100%!important}.barra{column-gap:min(1rem,3vw)}.cusp{grid-template-columns:minmax(0,1fr)}#lista li{flex-wrap:wrap}
   .barra{flex-wrap:wrap;padding-block:.8rem 0}.barra nav{order:3;width:100%;gap:.3rem 1.5rem;flex-wrap:wrap}
   .capa{min-height:0}
+  .anima .capa{height:auto;min-height:100svh}
   .frase{max-width:none;margin:0;padding-top:.9rem;padding-bottom:0;gap:.8rem}
   .frase h1{font-size:min(9.7vw,4.75rem);line-height:1}.frase p{font-size:1rem}.frase .btn{padding-block:.7em;min-height:48px}
   /* o pote e a bandeja cabem na primeira tela, para ver o café caindo dentro dela */
-  .palco{--w:clamp(17rem,calc((100svh - 23.5rem)*1.32),118vw);position:relative;order:3;right:auto;bottom:auto;height:auto;width:var(--w);align-self:center;flex:none;margin:calc(var(--w)*-.06) 0 0;left:calc(var(--w)*.04)}
+  .palco{--w:clamp(17rem,calc((100svh - 23.5rem)*1.32),118vw);position:relative;order:3;right:auto;bottom:auto;height:auto;width:var(--w);align-self:center;flex:none;margin:calc(var(--w)*-.06) 0 calc(var(--w)*-.25);left:calc(var(--w)*.04)}
   .tese{padding-top:4rem}
   .potes h2{font-size:23vw}.bandeja h2{font-size:17.5vw}.zap{margin-top:-1.25rem}.cusp h2{font-size:min(20.4vw,27rem)}.quem h2 span{font-size:14vw}.cab2 h2{font-size:11vw}
   .fila{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 11vw 1rem;margin-top:-3rem;scrollbar-width:none}
