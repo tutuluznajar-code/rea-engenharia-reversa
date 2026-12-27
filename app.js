@@ -1,25 +1,39 @@
 const C = window.OGANDO || {}, T = window.TEXTOS, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const guarda = { ler(k) { try { return localStorage.getItem(k); } catch { return null; } }, por(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 const ITENS = { p300: '300 g', p750: '750 g', p1: '1 kg', p2: '2 kg', band: 0, cusp: 0 };
-const pedido = Object.fromEntries(Object.keys(ITENS).map(k => [k, 0]));
+// Cores: m = marrom, b = branco, t = transparente. A cuspideira tem cor única.
+const CORES = ['m', 'b', 't'], escolha = { p300: 't', p750: 'm', p1: 'b', p2: 'b', band: 'b' };
+const CHAVES = Object.keys(ITENS).flatMap(k => escolha[k] ? CORES.map(c => `${k}-${c}`) : [k]);
+const pedido = Object.fromEntries(CHAVES.map(k => [k, 0]));
+const chave = k => escolha[k] ? `${k}-${escolha[k]}` : k;
 let t = T.pt;
-const nome = k => ITENS[k] ? `${t.pote} ${ITENS[k]}` : k === 'band' ? t.band1 : t.cusp;
+const nome = k => {
+  const [i, c] = k.split('-'), n = ITENS[i] ? `${t.pote} ${ITENS[i]}` : i === 'band' ? t.band1 : t.cusp;
+  return c ? `${n}, ${t['c' + c]}` : n;
+};
 const total = () => Object.values(pedido).reduce((a, b) => a + b, 0);
-const mensagem = () => total() ? `${t.ola}\n${Object.keys(ITENS).filter(k => pedido[k]).map(k => `${pedido[k]} × ${nome(k)}`).join('\n')}` : t.vazio;
+const mensagem = () => total() ? `${t.ola}\n${CHAVES.filter(k => pedido[k]).map(k => `${pedido[k]} × ${nome(k)}`).join('\n')}` : t.vazio;
 
 // Controle de quantidade: menos, número, mais (zero = fora do orçamento)
 function montar(caixa) {
-  const k = caixa.dataset.item;
-  caixa.innerHTML = '<span class="rotulo" aria-hidden="true"></span><span class="conta"><button type="button" class="menos">−</button><input type="number" min="0" max="99999" inputmode="numeric"><button type="button" class="mais">+</button></span>';
+  const item = caixa.dataset.item, k = () => chave(item);
+  caixa.innerHTML = (escolha[item] ? `<span class="cor"></span><div class="cores" role="group">${CORES.map(c => `<button type="button" class="c-${c}" data-cor="${c}"><i></i><b></b></button>`).join('')}</div>` : '') + '<span class="rotulo" aria-hidden="true"></span><span class="conta"><button type="button" class="menos">−</button><input type="number" min="0" max="99999" inputmode="numeric"><button type="button" class="mais">+</button></span>';
   const campo = caixa.querySelector('input');
-  const por = n => { pedido[k] = Math.min(99999, Math.max(0, Math.floor(+n || 0))); atualizar(); };
-  caixa.querySelector('.menos').onclick = () => por(pedido[k] - 1);
-  caixa.querySelector('.mais').onclick = () => por(pedido[k] + 1);
+  const por = n => { pedido[k()] = Math.min(99999, Math.max(0, Math.floor(+n || 0))); atualizar(); };
+  caixa.querySelector('.menos').onclick = () => por(pedido[k()] - 1);
+  caixa.querySelector('.mais').onclick = () => por(pedido[k()] + 1);
   campo.onchange = () => por(campo.value);
+  caixa.querySelectorAll('[data-cor]').forEach(b => { b.onclick = () => { escolha[item] = b.dataset.cor; trocarFoto(item); atualizar(); }; });
+}
+// A foto só troca depois de carregada, para não piscar
+function trocarFoto(item) {
+  const foto = $(`[data-foto=${item}]`), src = `img/${chave(item)}.webp`, nova = new Image();
+  nova.onload = () => { if (src === `img/${chave(item)}.webp`) foto.src = src; };
+  nova.src = src;
 }
 function atualizar() {
   const lista = $('#lista');
-  const tem = Object.keys(ITENS).filter(k => pedido[k]);
+  const tem = CHAVES.filter(k => pedido[k]);
   const atuais = [...lista.children].map(l => l.dataset.k).join();
   if (atuais !== tem.join()) {
     const foco = document.activeElement?.closest?.('#lista [data-item]')?.dataset.item;
@@ -32,7 +46,18 @@ function atualizar() {
   }
   [...lista.children].forEach(l => { l.firstChild.textContent = nome(l.dataset.k); });
   $$('.passo').forEach(c => {
-    const k = c.dataset.item, n = pedido[k];
+    const item = c.dataset.item, k = chave(item), n = pedido[k];
+    if (escolha[item]) {
+      c.querySelector('.cor').textContent = `${t.cor}: ${t['c' + escolha[item]]}`;
+      c.querySelector('.cores').setAttribute('aria-label', `${t.cor}: ${nome(item)}`);
+      c.querySelectorAll('[data-cor]').forEach(b => {
+        const q = pedido[`${item}-${b.dataset.cor}`];
+        b.setAttribute('aria-pressed', b.dataset.cor === escolha[item]);
+        b.setAttribute('aria-label', t['c' + b.dataset.cor] + (q ? `, ${t.qtd}: ${q}` : ''));
+        b.lastChild.textContent = q || '';
+      });
+      $(`[data-foto=${item}]`).alt = nome(k);
+    }
     c.classList.toggle('tem', n > 0);
     c.querySelector('.rotulo').textContent = t.qtd;
     c.querySelector('.menos').setAttribute('aria-disabled', !n);
