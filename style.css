@@ -184,7 +184,7 @@ footer{grid-template-columns:minmax(0,1fr);background:var(--noite);padding:clamp
 .comando{display:grid;justify-items:center;gap:1.1rem;margin-top:1.4rem}
 .opcoes{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}.opcoes button{min-height:48px;padding:.4em 1.15em;border:2px solid #79201a66;border-radius:99px;background:none;color:inherit;font-weight:600;font-size:1.0625rem;cursor:pointer;transition:transform .14s var(--sai)}.opcoes button:active{transform:scale(.96)}.opcoes [aria-pressed=true]{background:var(--vinho);border-color:var(--vinho);color:var(--creme)}
 .opcoes button:not([data-pote=todos]){direction:ltr}
-.par{display:grid;justify-items:center;gap:.5rem}.par2{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}.estado3{min-height:1.4em;font-weight:600}.inclui[hidden]{display:none}
+.par{display:grid;justify-items:center;gap:.5rem}.par2{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}.estado3{min-height:1.4em;font-weight:600}.encaixe[aria-pressed=true]{background:var(--noite);border-color:var(--noite);color:var(--creme)}.encaixe[hidden],.inclui[hidden]{display:none}
 @media (max-width:800px){.tres h2{font-size:12.4vw}.cena3d{height:min(92vw,60svh)}.opcoes [data-pote=todos]{flex:1 0 100%}}
 .faq-lado{display:grid;gap:1.6rem;justify-items:start}
 /* página de dicas */

@@ -151,7 +151,7 @@ let pedida = 0;
 const trocar = (l, guardar = true) => new Promise(ok => {
   const n = ++pedida, usar = () => { if (n === pedida) idioma(l, guardar); ok(true); };
   if (T[l]) return usar();
-  const s = document.createElement('script'); s.src = `${RAIZ}idiomas/${l}.js?v=16`; s.onload = usar; s.onerror = () => { s.remove(); ok(false); }; document.head.append(s);
+  const s = document.createElement('script'); s.src = `${RAIZ}idiomas/${l}.js?v=17`; s.onload = usar; s.onerror = () => { s.remove(); ok(false); }; document.head.append(s);
 });
 const simples = x => x.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
 const nomeEm = (l, em) => { try { return new Intl.DisplayNames([em], { type: 'language' }).of(l === 'fil' ? 'tl' : l) || ''; } catch { return ''; } };
@@ -252,7 +252,7 @@ function semTres() { const h = $('.tres h2'); h.dataset.t = 'comparar'; h.textCo
 // O 3D só é baixado quando a pessoa chega perto dele
 new IntersectionObserver(([e], o) => {
   if (!e.isIntersecting) return; o.disconnect();
-  const s = document.createElement('script'); s.src = `${RAIZ}tres.js?v=16`; s.onerror = semTres; document.head.append(s);
+  const s = document.createElement('script'); s.src = `${RAIZ}tres.js?v=17`; s.onerror = semTres; document.head.append(s);
 }, { rootMargin: '700px' }).observe($('.tres'));
 // A pílula some quando o orçamento já está na tela
 new IntersectionObserver(([e]) => $('.pilula').classList.toggle('some', e.isIntersecting)).observe($('.pedido'));
