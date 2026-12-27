@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://tutuluznajar-code.github.io/rea-engenharia-reversa/sitemap.xml

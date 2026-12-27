@@ -1,4 +1,5 @@
 const C = window.OGANDO || {}, T = window.TEXTOS, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const RAIZ = document.documentElement.dataset.raiz || '';
 const guarda = { ler(k) { try { return localStorage.getItem(k); } catch { return null; } }, por(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 const ITENS = { p300: '300 g', p750: '750 g', p1: '1 kg', p2: '2 kg', band: 0, cusp: 0 };
 // Cores: m = marrom, b = branco, t = transparente. A cuspideira tem cor única.
@@ -36,8 +37,8 @@ function montar(caixa) {
 }
 // A foto só troca depois de carregada, para não piscar
 function trocarFoto(item) {
-  const foto = $(`[data-foto=${item}]`), src = `img/${chave(item)}.webp`, nova = new Image();
-  nova.onload = () => { if (src === `img/${chave(item)}.webp`) foto.src = src; };
+  const foto = $(`[data-foto=${item}]`), src = `${RAIZ}img/${chave(item)}.webp`, nova = new Image();
+  nova.onload = () => { if (src === `${RAIZ}img/${chave(item)}.webp`) foto.src = src; };
   nova.src = src;
 }
 function atualizar() {
@@ -104,6 +105,7 @@ function idioma(l, guardar = true) {
   t.fr3 = `${Object.values(ITENS).filter(Boolean).join(' / ')}: ${CORES.map(c => t['c' + c]).join(' / ')}`;
   const raiz = document.documentElement;
   raiz.dir = t.rtl ? 'rtl' : 'ltr'; raiz.classList.toggle('sis', !!t.sis); raiz.classList.toggle('alta', !!t.alta);
+  $$('.link-dicas').forEach(a => { a.href = `${RAIZ}${l === 'pt' ? '' : l === 'es' ? 'es/' : 'en/'}dicas/`; });
   $('#idioma-atual').textContent = IDIOMAS[l]; $('#abre-idioma').setAttribute('aria-label', `${t.idioma}: ${IDIOMAS[l]}`);
   raiz.lang = t.lang; document.title = t.title;
   $$('[data-t]').forEach(e => { e.textContent = t[e.dataset.t]; });
@@ -113,7 +115,7 @@ function idioma(l, guardar = true) {
   // cada palavra acende conforme a leitura avança
   const semEspaco = ['zh-CN', 'zh-TW', 'ja', 'th'].includes(l), ps = semEspaco && Intl.Segmenter ? [...new Intl.Segmenter(l, { granularity: 'word' }).segment(t.tese)].map(x => x.segment) : t.tese.split(' ');
   $('#tese').replaceChildren(...ps.flatMap((p, i) => { const s = document.createElement('span'); s.textContent = p; s.style.setProperty('--i', i / ps.length); return semEspaco ? [s] : [s, ' ']; }));
-  if (guardar) guarda.por('ogando-idioma', l); atualizar(); ajustar();
+  if (guardar) guarda.por('ogando-idioma', l); atualizar(); ajustar(); dispatchEvent(new Event('idioma'));
 }
 $$('.passo').forEach(montar);
 $('.dados').addEventListener('input', e => {
@@ -130,7 +132,7 @@ function ajustar() {
     const w = e.getBoundingClientRect().width; e.style.width = e.style.maxWidth = e.style.overflowWrap = '';
     if (w > max) e.style.fontSize = `${parseFloat(getComputedStyle(e).fontSize) * max / w * .985}px`;
   };
-  caber($('.cusp h2'), cheia * 1.02); caber($('.potes h2'), celular ? cheia : largura * .52); caber($('.contato h2'), cheia); caber($('.faq h2'), celular ? cheia : largura * .36);
+  caber($('.cusp h2'), cheia * 1.02); caber($('.potes h2'), celular ? cheia : largura * .52); caber($('.contato h2'), cheia); caber($('.tres h2'), cheia); caber($('.faq h2'), celular ? cheia : largura * .36);
   caber($('.bandeja h2'), celular ? cheia : cheia - 26 * rem);
   const h = $('.frase h1'); caber(h, celular ? cheia : largura * .5);
   // no celular o título ocupa no máximo três linhas, para a bandeja caber na primeira tela
@@ -146,10 +148,10 @@ addEventListener('resize', ajustar); document.fonts?.ready.then(ajustar);
 // Escolha de idioma: lista com busca. O texto de cada idioma só é baixado quando alguém escolhe
 const caixa = $('.idiomas'), busca = $('#busca-idioma');
 let pedida = 0;
-const trocar = l => new Promise(ok => {
-  const n = ++pedida, usar = () => { if (n === pedida) idioma(l); ok(true); };
+const trocar = (l, guardar = true) => new Promise(ok => {
+  const n = ++pedida, usar = () => { if (n === pedida) idioma(l, guardar); ok(true); };
   if (T[l]) return usar();
-  const s = document.createElement('script'); s.src = `idiomas/${l}.js?v=13`; s.onload = usar; s.onerror = () => { s.remove(); ok(false); }; document.head.append(s);
+  const s = document.createElement('script'); s.src = `${RAIZ}idiomas/${l}.js?v=16`; s.onload = usar; s.onerror = () => { s.remove(); ok(false); }; document.head.append(s);
 });
 const simples = x => x.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
 const nomeEm = (l, em) => { try { return new Intl.DisplayNames([em], { type: 'language' }).of(l === 'fil' ? 'tl' : l) || ''; } catch { return ''; } };
@@ -233,7 +235,7 @@ if (document.documentElement.classList.contains('anima')) {
   // termina de cair quando a bandeja (a 63% da imagem) ainda está bem visível, a 20% do topo da tela
   const medir = () => { const p = palco.getBoundingClientRect(); fim = Math.max(200, p.top + scrollY + p.height * .63 - innerHeight * .2); andarCena(); };
   const carregar = async k => {
-    const i = new Image(); i.src = `img/queda/${String(k).padStart(2, '0')}.webp`;
+    const i = new Image(); i.src = `${RAIZ}img/queda/${String(k).padStart(2, '0')}.webp`;
     await i.decode(); quadros[k] = i; desenhado = null; andarCena();
   };
   addEventListener('scroll', andarCena, { passive: true }); addEventListener('resize', medir); addEventListener('medir', medir); medir(); visto = meta();
@@ -245,6 +247,13 @@ if (document.documentElement.classList.contains('anima')) {
     await Promise.all([1, 2, 3, 4].map(puxar));
   })();
 }
+// Aparelho sem 3D: fica a foto dos quatro tamanhos
+function semTres() { const h = $('.tres h2'); h.dataset.t = 'comparar'; h.textContent = textos().comparar; $('.tres').classList.add('sem3d'); }
+// O 3D só é baixado quando a pessoa chega perto dele
+new IntersectionObserver(([e], o) => {
+  if (!e.isIntersecting) return; o.disconnect();
+  const s = document.createElement('script'); s.src = `${RAIZ}tres.js?v=16`; s.onerror = semTres; document.head.append(s);
+}, { rootMargin: '700px' }).observe($('.tres'));
 // A pílula some quando o orçamento já está na tela
 new IntersectionObserver(([e]) => $('.pilula').classList.toggle('some', e.isIntersecting)).observe($('.pedido'));
 
@@ -255,6 +264,7 @@ const achar = x => {
   const b = { nb: 'no', nn: 'no', tl: 'fil', iw: 'he', in: 'id' }[base] || base;
   return Object.hasOwn(IDIOMAS, b) ? b : null;
 };
-idioma('pt', false);
-const inicio = achar(guarda.ler('ogando-idioma')) || (navigator.languages || [navigator.language]).map(achar).find(Boolean) || 'pt';
-if (inicio !== 'pt') trocar(inicio);
+// Cada idioma tem a sua página (en/, es/...). Buscadores recebem sempre o idioma da própria página
+const daPagina = document.documentElement.dataset.idioma, robo = /bot|crawl|spider|slurp|facebookexternalhit/i.test(navigator.userAgent);
+const inicio = robo ? daPagina || 'pt' : achar(guarda.ler('ogando-idioma')) || daPagina || (navigator.languages || [navigator.language]).map(achar).find(Boolean) || 'pt';
+if (T[inicio]) idioma(inicio, false); else { idioma('pt', false); trocar(inicio, false); }
