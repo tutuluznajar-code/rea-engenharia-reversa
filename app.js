@@ -6,13 +6,17 @@ const CORES = ['m', 'b', 't'], escolha = { p300: 't', p750: 'm', p1: 'b', p2: 'b
 const CHAVES = Object.keys(ITENS).flatMap(k => escolha[k] ? CORES.map(c => `${k}-${c}`) : [k]);
 const pedido = Object.fromEntries(CHAVES.map(k => [k, 0]));
 const chave = k => escolha[k] ? `${k}-${escolha[k]}` : k;
-let t = T.pt;
-const nome = k => {
+let t = T.pt, lingua = 'pt';
+const textos = () => t;
+const nome = (k, t = textos()) => {
   const [i, c] = k.split('-'), n = ITENS[i] ? `${t.pote} ${ITENS[i]}` : i === 'band' ? t.band1 : t.cusp;
   return c ? `${n}, ${t['c' + c]}` : n;
 };
 const total = () => Object.values(pedido).reduce((a, b) => a + b, 0);
-const mensagem = () => total() ? `${t.ola}\n${CHAVES.filter(k => pedido[k]).map(k => `${pedido[k]} × ${nome(k)}`).join('\n')}` : t.vazio;
+const pedir = t => total() ? `${t.ola}\n${CHAVES.filter(k => pedido[k]).map(k => `${pedido[k]} × ${nome(k, t)}`).join('\n')}` : t.vazio;
+// Fora de português, inglês e espanhol, a mensagem leva também a versão em português, para a Ogando entender
+const dupla = f => ['pt', 'en', 'es'].includes(lingua) ? f(t) : `${f(t)}\n\n[${T.pt.idioma}: ${IDIOMAS[lingua]}]\n${f(T.pt)}`;
+const mensagem = () => dupla(pedir);
 
 // Controle de quantidade: menos, número, mais (zero = fora do orçamento)
 function montar(caixa) {
@@ -69,10 +73,10 @@ function atualizar() {
   const p = $('.pilula'); p.hidden = !tem.length; p.textContent = `${t.pil} (${total()})`;
   const m = mensagem(), a = $('#enviar');
   const z = $('#fale');
-  z.href = C.whatsapp ? `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t.oi)}` : '#pedido';
+  z.href = C.whatsapp ? `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(dupla(x => x.oi))}` : '#pedido';
   if (C.email) {
     const carta = (assunto, corpo) => `mailto:${C.email}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo.replace(/\n/g, '\r\n'))}`;
-    $('#falemail').href = carta(t.contatoMail, t.oi); $('#mail').href = carta(t.assunto, m); $('#mail').hidden = !C.whatsapp;
+    $('#falemail').href = carta(t.contatoMail, dupla(x => x.oi)); $('#mail').href = carta(t.assunto, m); $('#mail').hidden = !C.whatsapp;
   }
   if (C.whatsapp || C.email) {
     a.hidden = false; a.textContent = C.whatsapp ? t.wpp : t.porMail;
@@ -80,20 +84,73 @@ function atualizar() {
       : `mailto:${C.email}?subject=${encodeURIComponent(t.assunto)}&body=${encodeURIComponent(m)}`;
   }
 }
-function idioma(l) {
-  t = T[l]; document.documentElement.lang = t.lang; document.title = t.title;
+function idioma(l, guardar = true) {
+  t = T[l]; lingua = l;
+  const raiz = document.documentElement;
+  raiz.dir = t.rtl ? 'rtl' : 'ltr'; raiz.classList.toggle('sis', !!t.sis); raiz.classList.toggle('alta', !!t.alta);
+  $('#idioma-atual').textContent = IDIOMAS[l]; $('#abre-idioma').setAttribute('aria-label', `${t.idioma}: ${IDIOMAS[l]}`);
+  raiz.lang = t.lang; document.title = t.title;
   $$('[data-t]').forEach(e => { e.textContent = t[e.dataset.t]; });
   $$('[data-ta]').forEach(e => e.setAttribute('aria-label', t[e.dataset.ta]));
   $$('[data-alt]').forEach(e => { e.alt = t[e.dataset.alt]; });
-  $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
   $$('.estado').forEach(e => { e.textContent = ''; });
   // cada palavra acende conforme a leitura avança
-  const ps = t.tese.split(' ');
-  $('#tese').replaceChildren(...ps.flatMap((p, i) => { const s = document.createElement('span'); s.textContent = p; s.style.setProperty('--i', i / ps.length); return [s, ' ']; }));
-  guarda.por('ogando-idioma', l); atualizar();
+  const semEspaco = ['zh-CN', 'zh-TW', 'ja', 'th'].includes(l), ps = semEspaco && Intl.Segmenter ? [...new Intl.Segmenter(l, { granularity: 'word' }).segment(t.tese)].map(x => x.segment) : t.tese.split(' ');
+  $('#tese').replaceChildren(...ps.flatMap((p, i) => { const s = document.createElement('span'); s.textContent = p; s.style.setProperty('--i', i / ps.length); return semEspaco ? [s] : [s, ' ']; }));
+  if (guardar) guarda.por('ogando-idioma', l); atualizar(); ajustar();
 }
 $$('.passo').forEach(montar);
-$$('[data-lang]').forEach(b => b.addEventListener('click', () => idioma(b.dataset.lang)));
+
+// Títulos enormes: cada idioma tem palavras de tamanho diferente, então a letra diminui só o necessário para caber
+function ajustar() {
+  const largura = document.documentElement.clientWidth, lado = parseFloat(getComputedStyle($('.tese')).paddingLeft) || 20, rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const cheia = largura - 2 * lado, celular = largura <= 800;
+  const caber = (e, max) => {
+    e.style.fontSize = ''; e.style.cssText += ';width:min-content;max-width:none;overflow-wrap:normal';
+    const w = e.getBoundingClientRect().width; e.style.width = e.style.maxWidth = e.style.overflowWrap = '';
+    if (w > max) e.style.fontSize = `${parseFloat(getComputedStyle(e).fontSize) * max / w * .985}px`;
+  };
+  caber($('.cusp h2'), cheia * 1.02); caber($('.potes h2'), celular ? cheia : largura * .52); caber($('.contato h2'), cheia);
+  caber($('.bandeja h2'), celular ? cheia : cheia - 26 * rem);
+  const h = $('.frase h1'); caber(h, celular ? cheia : largura * .5);
+  // no celular o título ocupa no máximo três linhas, para a bandeja caber na primeira tela
+  if (celular && rem <= 20) for (let n = 0; n < 12; n++) {
+    const s = getComputedStyle(h), f = parseFloat(s.fontSize);
+    if (h.offsetHeight <= parseFloat(s.lineHeight) * 3.2 || f < 25) break;
+    h.style.fontSize = `${f * .96}px`;
+  }
+  dispatchEvent(new Event('medir'));
+}
+addEventListener('resize', ajustar); document.fonts?.ready.then(ajustar);
+
+// Escolha de idioma: lista com busca. O texto de cada idioma só é baixado quando alguém escolhe
+const caixa = $('.idiomas'), busca = $('#busca-idioma');
+let pedida = 0;
+const trocar = l => new Promise(ok => {
+  const n = ++pedida, usar = () => { if (n === pedida) idioma(l); ok(true); };
+  if (T[l]) return usar();
+  const s = document.createElement('script'); s.src = `idiomas/${l}.js?v=12`; s.onload = usar; s.onerror = () => { s.remove(); ok(false); }; document.head.append(s);
+});
+const simples = x => x.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
+const nomeEm = (l, em) => { try { return new Intl.DisplayNames([em], { type: 'language' }).of(l === 'fil' ? 'tl' : l) || ''; } catch { return ''; } };
+function listar() {
+  const q = simples(busca.value.trim()), [a, b, c, ...resto] = Object.keys(IDIOMAS);
+  resto.sort((x, y) => IDIOMAS[x].localeCompare(IDIOMAS[y]));
+  const achados = [a, b, c, ...resto].filter(l => !q || simples([l, IDIOMAS[l], nomeEm(l, lingua), nomeEm(l, 'pt'), nomeEm(l, 'en'), nomeEm(l, 'es')].join(' ')).includes(q));
+  caixa.querySelector('ul').replaceChildren(...achados.map(l => {
+    const li = document.createElement('li'), bt = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span'), d = nomeEm(l, lingua);
+    n.textContent = IDIOMAS[l]; n.lang = l; n.dir = 'auto'; s.textContent = simples(d) === simples(IDIOMAS[l]) ? '' : d;
+    bt.type = 'button'; bt.dataset.idioma = l; bt.append(n, s); if (l === lingua) bt.setAttribute('aria-current', 'true');
+    bt.onclick = async () => { bt.classList.add('indo'); if (await trocar(l)) caixa.close(); else bt.classList.remove('indo'); };
+    li.append(bt); return li;
+  }));
+  caixa.querySelector('[role=status]').textContent = achados.length ? '' : t.nenhum;
+}
+$('#abre-idioma').onclick = () => { busca.value = ''; busca.placeholder = t.buscar; busca.setAttribute('aria-label', t.buscar); listar(); caixa.showModal(); caixa.querySelector('ul').scrollTop = 0; };
+busca.oninput = listar;
+busca.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (busca.value.trim()) caixa.querySelector('li button')?.click(); } };
+caixa.querySelector('.fecha').onclick = () => caixa.close();
+caixa.onclick = e => { if (e.target === caixa) caixa.close(); };
 $('#copiar').addEventListener('click', async () => {
   const s = $('.pedido .estado');
   let ok = false;
@@ -159,7 +216,7 @@ if (document.documentElement.classList.contains('anima')) {
     const i = new Image(); i.src = `img/queda/${String(k).padStart(2, '0')}.webp`;
     await i.decode(); quadros[k] = i; desenhado = null; andarCena();
   };
-  addEventListener('scroll', andarCena, { passive: true }); addEventListener('resize', medir); medir(); visto = meta();
+  addEventListener('scroll', andarCena, { passive: true }); addEventListener('resize', medir); addEventListener('medir', medir); medir(); visto = meta();
   (async () => {
     try { await carregar(Math.round(visto * (N - 1))); } catch { parar(); return; }
     // primeiro um em cada seis, depois os que faltam
@@ -171,5 +228,13 @@ if (document.documentElement.classList.contains('anima')) {
 // A pílula some quando o orçamento já está na tela
 new IntersectionObserver(([e]) => $('.pilula').classList.toggle('some', e.isIntersecting)).observe($('.pedido'));
 
-const pref = guarda.ler('ogando-idioma') || (navigator.language || 'pt').slice(0, 2);
-idioma(T[pref] ? pref : 'pt');
+// Começa no idioma escolhido antes ou, na primeira visita, no idioma do aparelho
+const achar = x => {
+  const l = String(x || '').toLowerCase(), base = l.split('-')[0];
+  if (base === 'zh') return /tw|hk|mo|hant/.test(l) ? 'zh-TW' : 'zh-CN';
+  const b = { nb: 'no', nn: 'no', tl: 'fil', iw: 'he', in: 'id' }[base] || base;
+  return Object.hasOwn(IDIOMAS, b) ? b : null;
+};
+idioma('pt', false);
+const inicio = achar(guarda.ler('ogando-idioma')) || (navigator.languages || [navigator.language]).map(achar).find(Boolean) || 'pt';
+if (inicio !== 'pt') trocar(inicio);

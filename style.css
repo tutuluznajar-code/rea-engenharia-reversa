@@ -1,3 +1,5 @@
+@font-face{font-family:Familjen;src:url(familjen-ext.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+D, U+20, U+A0, U+100-130, U+134-148, U+14A-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1C4-1CC, U+1E6-1E7, U+1EA-1EB, U+1FA-21B, U+22A-22D, U+230-233, U+237, U+259, U+2B9-2BA, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A3-20A4, U+20A6-20A7, U+20A9, U+20AB, U+20AD, U+20B1-20B2, U+20B5, U+20B9-20BA, U+20BC-20BD}
+@font-face{font-family:Familjen;src:url(familjen-vi.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+D, U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+306, U+308-309, U+31B, U+323, U+1EA0-1EF9, U+20AB}
 @font-face{font-family:Familjen;src:url(familjen.woff2) format("woff2");font-weight:400 700;font-display:swap}
 :root{--vinho:#79201a;--noite:#200c08;--areia:#e2cfbc;--creme:#fbf1e8;--lado:clamp(1.25rem,3.6vw,5rem);--sai:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box}
@@ -9,7 +11,7 @@ img,video{display:block;max-width:100%;height:auto}
 a{color:inherit}button,input{font:inherit;color:inherit}
 section{position:relative}
 :focus-visible{outline:3px solid currentColor;outline-offset:4px}
-.pular{position:absolute;left:-999px;z-index:20;background:#fff;color:#000;padding:1em}.pular:focus{left:0;top:0}
+.pular{position:absolute;left:0;top:-99px;transform:translateY(-100%);z-index:20;background:#fff;color:#000;padding:1em}.pular:focus{top:0;transform:none}
 .btn,.incluir{display:inline-block;border:0;border-radius:99px;padding:.85em 1.6em;min-height:52px;background:var(--creme);color:var(--noite);font-weight:600;line-height:1.25;text-align:center;text-decoration:none;cursor:pointer;transition:transform .16s var(--sai),background .16s}
 .btn[hidden]{display:none}
 .btn:active,.passo button:active{transform:scale(.96)}
@@ -19,11 +21,20 @@ section{position:relative}
 /* abertura */
 .capa{position:relative;overflow:clip;isolation:isolate;min-height:max(100svh,40rem);display:flex;flex-direction:column}
 .barra{display:flex;align-items:center;gap:.3rem 2.25rem;padding:1.25rem var(--lado);z-index:3}
-.marca{display:inline-flex;align-items:center;gap:.05em;line-height:1;font-size:clamp(1.75rem,2.3vw,2.5rem);font-weight:700;letter-spacing:-.045em;text-decoration:none;margin-right:auto}
+.marca{display:inline-flex;align-items:center;gap:.05em;line-height:1;font-size:clamp(1.75rem,2.3vw,2.5rem);font-weight:700;letter-spacing:-.045em;text-decoration:none;margin-inline-end:auto;direction:ltr}
 .marca svg{height:.88em;width:auto}
 .barra nav{display:flex;gap:2rem}.barra nav a{text-decoration:none;padding:.55em 0}.barra nav a:hover{text-decoration:underline;text-underline-offset:.3em}
-.linguas{display:flex}.linguas button{background:none;border:0;min-width:44px;min-height:44px;cursor:pointer;opacity:.72}
-.linguas [aria-pressed=true]{opacity:1;font-weight:700;text-decoration:underline;text-underline-offset:.35em;text-decoration-thickness:2px}
+.lingua{display:inline-flex;align-items:center;gap:.5em;min-height:44px;padding:.35em .95em;border:1.5px solid #fbf1e880;border-radius:99px;background:none;color:inherit;font-weight:600;cursor:pointer;transition:transform .14s var(--sai)}.lingua:active{transform:scale(.97)}.lingua svg{width:20px;height:20px;flex:none}
+/* escolha de idioma */
+.idiomas{width:min(44rem,100vw - 2rem);max-width:none;height:min(44rem,86vh);max-height:none;margin:auto;padding:0;border:0;border-radius:28px;background:var(--creme);color:var(--noite);overflow:hidden}
+.idiomas[open]{display:flex;flex-direction:column}.idiomas::backdrop{background:#200c08b3}
+.topo-idiomas{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.4rem 1.5rem .9rem}.idiomas h2{font-size:2rem;line-height:1.15}
+.fecha{border:0;background:none;color:var(--vinho);font-weight:600;min-height:44px;padding:0 .4em;cursor:pointer;text-decoration:underline;text-underline-offset:.25em}
+#busca-idioma{appearance:none;margin:0 1.5rem;padding:.8em 1.2em;min-height:52px;border:2px solid var(--vinho);border-radius:99px;background:#fff;color:var(--noite);font-size:max(1rem,16px);min-width:0;flex:none}
+.idiomas ul{list-style:none;margin:.9rem 0 0;padding:0 1rem 1.5rem;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr));gap:.15rem .5rem;align-content:start}
+.idiomas li button{width:100%;min-height:56px;padding:.5em .75em;border:0;border-radius:16px;background:none;color:inherit;text-align:start;cursor:pointer;display:grid;line-height:1.3}.idiomas li b{font-weight:600;font-size:1.0625rem}.idiomas li span{font-size:.875rem;color:#6b4a40}
+.idiomas li button:hover{background:var(--areia)}.idiomas [aria-current]{background:var(--vinho)!important;color:var(--creme)}.idiomas [aria-current] span{color:inherit}.idiomas .indo{opacity:.5}
+.idiomas>p{padding:0 1.5rem 1.5rem}.idiomas>p:empty{display:none}
 .frase{margin-top:auto;padding:0 var(--lado) clamp(2rem,4.5vw,5rem);display:grid;gap:clamp(1.1rem,1.8vw,2rem);justify-items:start;max-width:57vw}
 .frase h1{font-size:clamp(2.75rem,min(6.7vw,12.4svh),9.5rem)}
 .frase p{max-width:25em}
@@ -85,7 +96,7 @@ section{position:relative}
 .quem{padding:clamp(6rem,10vw,11rem) 0 clamp(5rem,9vw,10rem);overflow:clip}
 .quem h2 span{display:block;font-size:clamp(3.25rem,8.4vw,10rem);padding:0 var(--lado);position:relative;z-index:1}
 .quem img{width:108vw;max-width:none;margin:-4vw 0 0 -4vw}
-.quem p{font-size:clamp(1.75rem,3.5vw,4rem);line-height:1.1;letter-spacing:-.02em;padding:0 var(--lado);margin-left:auto;max-width:19em}
+.quem p{font-size:clamp(1.75rem,3.5vw,4rem);line-height:1.1;letter-spacing:-.02em;padding:0 var(--lado);margin-inline-start:auto;max-width:19em}
 
 .contato{grid-template-rows:auto auto 1fr;background:var(--areia);color:var(--noite);overflow:clip;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3rem clamp(2rem,5vw,6rem);padding:clamp(4.5rem,8vw,9rem) var(--lado)}
 .cab2{display:contents}.cab2 h2{grid-column:1/-1}#fale{grid-column:1;justify-self:start;align-self:start}.zap{grid-column:1;margin-top:-2.2rem;font-weight:600;overflow-wrap:anywhere}.zap span{user-select:all}.zap .btn{margin-top:1.4rem}.btn.contorno{background:none;color:var(--vinho);box-shadow:inset 0 0 0 2px var(--vinho)}.zap .end{display:inline-block;padding:.65em 0;text-underline-offset:.25em}
@@ -98,7 +109,7 @@ section{position:relative}
 
 footer{grid-template-columns:minmax(0,1fr);background:var(--noite);padding:clamp(4rem,7vw,7rem) var(--lado) 6rem;display:grid;gap:clamp(4rem,7vw,7rem)}
 .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 3rem;font-size:1rem;color:#d9c5b9}
-.base{align-items:center}.base a{margin-right:1.5rem}.base .btn{color:var(--noite)}
+.base{align-items:center}.base a{margin-inline-end:1.5rem}.base .btn{color:var(--noite)}
 .pilula{position:fixed;z-index:10;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));background:var(--creme);color:var(--noite);text-decoration:none;font-weight:700;padding:.9em 1.5em;border-radius:99px;box-shadow:0 8px 30px #200c0855;transition:transform .3s var(--sai),opacity .2s}
 .pilula[hidden]{display:none}.pilula.some{transform:translateY(130%);opacity:0;pointer-events:none}
 
@@ -133,3 +144,12 @@ footer{grid-template-columns:minmax(0,1fr);background:var(--noite);padding:clamp
 [tabindex='-1']:focus{outline:none}
 @media (min-width:501px) and (max-width:800px){.palco{--w:clamp(17rem,calc((100svh - 32rem)*1.32),100vw)}}
 @media (max-width:800px){.potes{padding-bottom:6rem}.pilula{padding:.75em 1.2em;min-height:48px}}
+/* alfabetos que a fonte do site não tem usam a fonte do aparelho */
+.sis body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}.sis .marca{font-family:Familjen,sans-serif}
+.alta :is(h1,h2,h3,.tese p,.quem p){letter-spacing:0;line-height:1.22!important}
+.alta .cusp h2{line-height:1.1!important}
+/* idiomas escritos da direita para a esquerda */
+[dir=rtl] .fila h3{direction:ltr}[dir=rtl] .marca{margin:0 0 0 auto}[dir=rtl] .conta,[dir=rtl] .cores{direction:ltr}
+@media (min-width:801px){[dir=rtl] .palco{right:auto;left:-9vw}[dir=rtl] .cusp>div{right:auto;left:var(--lado)}}
+@media (max-width:800px){[dir=rtl] .trilho{direction:ltr}[dir=rtl] .quem h2 img{margin:-1vw -6.5vw 1rem 0}
+.idiomas{width:100vw;height:88vh;height:88dvh;margin:auto 0 0;border-radius:28px 28px 0 0}.idiomas ul{padding-bottom:max(1.5rem,env(safe-area-inset-bottom))}}
