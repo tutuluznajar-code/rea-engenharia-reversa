@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ogando | Embalagens para grãos de café</title>
+<meta name="description" content="Potes herméticos, bandejas de prova e cuspideiras para armazenar e classificar grãos de café. Desde 1986.">
+<meta property="og:title" content="Ogando | Embalagens para grãos de café">
+<meta property="og:description" content="Potes herméticos, bandejas de prova e cuspideiras para café. Desde 1986.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#79201a">
+<link rel="preload" href="familjen.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="config.js" defer></script>
+<script src="textos.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-t="pular">Pular para o conteúdo</a>
+<header class="capa" id="topo">
+  <div class="barra">
+    <a class="marca" href="#topo">Ogando</a>
+    <nav aria-label="Principal" data-ta="nav">
+      <a href="#catalogo" data-t="m1">Catálogo</a>
+      <a href="#quem-somos" data-t="m2">Quem somos</a>
+      <a href="#contato" data-t="m3">Contato</a>
+    </nav>
+    <div class="linguas" role="group" aria-label="Idioma" data-ta="idioma">
+      <button type="button" data-lang="pt" lang="pt-BR" aria-label="Português">PT</button>
+      <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+      <button type="button" data-lang="es" lang="es" aria-label="Español">ES</button>
+    </div>
+  </div>
+  <div class="palco">
+    <img src="img/hero.webp" width="1300" height="1400" fetchpriority="high" data-alt="a1" alt="Bandeja de prova branca cheia de grãos de café cru, em frente a um pote branco com tampa">
+    <video src="img/graos.mp4" width="900" height="970" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+  </div>
+  <div class="frase">
+    <h1 data-t="h1">Transforme a forma que você armazena seus grãos de café</h1>
+    <p data-t="sub">Somos especializados em produtos para armazenamento e classificação de grãos de café.</p>
+    <a class="btn" href="#catalogo" data-t="ver">Veja nosso catálogo</a>
+  </div>
+</header>
+
+<main id="conteudo">
+<section class="tese"><p id="tese">Nossas embalagens são herméticas, fáceis de manusear e preservam as características originais do grão.</p></section>
+
+<section class="potes" id="catalogo">
+  <div class="cab"><h2 data-t="potes">Potes</h2><p data-t="potesT">Quatro tamanhos. Escolha a quantidade de cada um.</p></div>
+  <div class="trilho">
+  <button class="seta volta" type="button" data-ta="ante" aria-label="Pote anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="seta vai" type="button" data-ta="prox" aria-label="Próximo pote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <ul class="fila" tabindex="0" aria-label="Tamanhos" data-ta="tam">
+    <li><img src="img/p300.webp" width="900" height="1000" loading="lazy" data-alt="b1" alt="Pote baixo translúcido com grãos de café"><h3>300 g</h3><div class="passo" data-item="p300"></div></li>
+    <li><img src="img/p750.webp" width="900" height="1000" loading="lazy" data-alt="b2" alt="Pote baixo marrom"><h3>750 g</h3><div class="passo" data-item="p750"></div></li>
+    <li><img src="img/p1.webp" width="900" height="1000" loading="lazy" data-alt="b3" alt="Pote branco médio"><h3>1 kg</h3><div class="passo" data-item="p1"></div></li>
+    <li><img src="img/p2.webp" width="900" height="1000" loading="lazy" data-alt="b4" alt="Pote branco alto"><h3>2 kg</h3><div class="passo" data-item="p2"></div></li>
+  </ul>
+  </div>
+</section>
+
+<section class="bandeja">
+  <img src="img/macro.webp" width="1900" height="1300" loading="lazy" data-alt="a3" alt="Grãos de café cru vistos de perto dentro da bandeja branca">
+  <div><h2 data-t="band">Bandejas de prova</h2>
+  <p data-t="bandT">Para separar e examinar a amostra na classificação dos grãos.</p>
+  <div class="passo" data-item="band"></div></div>
+</section>
+
+<section class="cusp">
+  <h2 data-t="cusp">Cuspideira</h2>
+  <img src="img/cusp.webp" width="1300" height="1700" loading="lazy" data-alt="a4" alt="Cuspideira cor de cobre, formada por dois cones unidos pelo centro">
+  <div><p data-t="cuspT">Para a mesa de prova de café.</p><div class="passo" data-item="cusp"></div></div>
+</section>
+
+<section class="quem" id="quem-somos">
+  <h2><span data-t="desde">Desde</span><img src="img/1986.webp" width="2400" height="900" loading="lazy" alt="1986"></h2>
+  <p data-t="quemT">Revolucionando e desenvolvendo o mercado de café.</p>
+</section>
+
+<section class="contato" id="contato">
+  <div class="cab2"><h2 data-t="conH">Inove a forma que você armazena seus grãos de café</h2><a class="btn vinho" id="fale" href="https://wa.me/5513992034313?text=Ol%C3%A1%2C%20Ogando!%20Gostaria%20de%20falar%20com%20voc%C3%AAs." target="_blank" rel="noopener" data-t="fale">Fale conosco</a><p class="zap">WhatsApp (13) 99203-4313</p></div>
+  <div class="pedido" id="pedido">
+    <h3 data-t="orc">Seu orçamento</h3>
+    <ul id="lista"></ul>
+    <p id="texto"></p>
+    <div class="acoes"><a class="btn vinho" id="enviar" hidden></a><button class="btn vinho" type="button" id="copiar" data-t="copiar">Copiar mensagem</button></div>
+    <p class="estado" role="status"></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="base">
+    <p><a class="btn" data-rede="instagram" href="https://www.instagram.com/embalagens.ogando/" target="_blank" rel="noopener">Instagram</a><a hidden data-rede="linkedin">LinkedIn</a></p>
+    <p data-t="ilus">Imagens em 3D criadas a partir dos produtos. Cores e proporções podem variar.</p>
+    <p>Copyright ©2023 | OGANDO. <span data-t="dir">Todos os direitos reservados</span></p>
+  </div>
+</footer>
+<a class="pilula" href="#contato" hidden></a>
+</body>
+</html>
