@@ -30,8 +30,6 @@ section{position:relative}
 .palco{position:absolute;z-index:-1;right:-3vw;bottom:-7svh;height:112svh;aspect-ratio:1300/1400}
 .palco>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .palco canvas{display:none}
-.anima .cena{height:300svh}
-.anima .capa{position:sticky;top:0;height:max(100svh,40rem)}
 .frase{position:relative;z-index:1}.capa::after{content:'';position:absolute;z-index:0;inset:auto 0 0;height:13svh;background:linear-gradient(#79201a00,var(--vinho));pointer-events:none}
 .anima .palco canvas{display:block;-webkit-mask:linear-gradient(90deg,#0000,#000 6%,#000 94%,#0000),linear-gradient(#0000,#000 4%,#000 94%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 6%,#000 94%,#0000),linear-gradient(#0000,#000 4%,#000 94%,#0000);mask-composite:intersect}.anima .palco img{opacity:0}
 
@@ -109,7 +107,7 @@ footer{grid-template-columns:minmax(0,1fr);background:var(--noite);padding:clamp
   .tese p{font-size:min(8.8vw,3.75rem)}.acoes,.passo{max-width:100%}.btn,.incluir{max-width:min(100%,100vw - 2*var(--lado));overflow-wrap:anywhere}.cusp>div{min-width:0;max-width:100%!important}.barra{column-gap:min(1rem,3vw)}.cusp{grid-template-columns:minmax(0,1fr)}#lista li{flex-wrap:wrap}
   .barra{flex-wrap:wrap;padding-block:.8rem 0}.barra nav{order:3;width:100%;gap:.3rem 1.5rem;flex-wrap:wrap}
   .capa{min-height:0}
-  .anima .capa{height:auto;min-height:100svh}
+  .anima .capa{min-height:100svh}
   .frase{max-width:none;margin:0;padding-top:.9rem;padding-bottom:0;gap:.8rem}
   .frase h1{font-size:min(9.7vw,4.75rem);line-height:1}.frase p{font-size:1rem}.frase .btn{padding-block:.7em;min-height:48px}
   /* o pote e a bandeja cabem na primeira tela, para ver o café caindo dentro dela */

@@ -129,15 +129,12 @@ const andar = n => {
 $('.volta').onclick = () => andar(-1); $('.vai').onclick = () => andar(1);
 fila.addEventListener('scroll', setas, { passive: true }); addEventListener('resize', setas); setas();
 
-// Queda dos grãos: a abertura fica presa na tela e o café cai conforme a pessoa rola
+// Queda dos grãos: a página desce normalmente e o café cai junto com a rolagem
 if (document.documentElement.classList.contains('anima')) {
-  const N = 67, cena = $('.cena'), capa = $('.capa'), tela = $('.palco canvas'), g = tela.getContext('2d'), quadros = [];
-  let visto = 0, desenhado = null, rodando = false;
+  const N = 67, palco = $('.palco'), tela = $('.palco canvas'), g = tela.getContext('2d'), quadros = [];
+  let fim = 1, visto = 0, desenhado = null, rodando = false;
   const parar = () => document.documentElement.classList.remove('anima');
-  const meta = () => {
-    const curso = cena.offsetHeight - capa.offsetHeight;
-    return curso > 0 ? Math.min(1, Math.max(0, -cena.getBoundingClientRect().top / (curso * .88))) : 1;
-  };
+  const meta = () => Math.min(1, Math.max(0, scrollY / fim));
   const pintar = () => {
     const n = Math.round(visto * (N - 1));
     // enquanto carrega, usa o quadro pronto mais próximo
@@ -146,20 +143,19 @@ if (document.documentElement.classList.contains('anima')) {
     g.clearRect(0, 0, tela.width, tela.height); g.drawImage(q, 0, 0, tela.width, tela.height); desenhado = q;
   };
   const passo = () => {
-    const m = meta(); visto += (m - visto) * .14;
+    const m = meta(); visto += (m - visto) * .1;
     if (Math.abs(m - visto) < .002) visto = m;
     pintar();
     if (visto !== m) requestAnimationFrame(passo); else rodando = false;
   };
   const andarCena = () => { if (!rodando) { rodando = true; requestAnimationFrame(passo); } };
-  // se o texto ampliado deixar a abertura maior que a tela, ela rola até o fim antes de prender
-  const medir = () => { capa.style.top = `${Math.min(0, innerHeight - capa.offsetHeight)}px`; andarCena(); };
+  // termina de cair quando a bandeja (a 63% da imagem) ainda está bem visível, a 20% do topo da tela
+  const medir = () => { const p = palco.getBoundingClientRect(); fim = Math.max(200, p.top + scrollY + p.height * .63 - innerHeight * .2); andarCena(); };
   const carregar = async k => {
     const i = new Image(); i.src = `img/queda/${String(k).padStart(2, '0')}.webp`;
     await i.decode(); quadros[k] = i; desenhado = null; andarCena();
   };
-  visto = meta();
-  addEventListener('scroll', andarCena, { passive: true }); addEventListener('resize', medir); medir();
+  addEventListener('scroll', andarCena, { passive: true }); addEventListener('resize', medir); medir(); visto = meta();
   (async () => {
     try { await carregar(Math.round(visto * (N - 1))); } catch { parar(); return; }
     // primeiro um em cada seis, depois os que faltam
