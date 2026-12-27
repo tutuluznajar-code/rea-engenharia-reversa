@@ -257,7 +257,7 @@ footer a{display:inline-block;padding:.6em 0;margin-right:1.4em}
 
 @media (max-width:860px){
   .respostas article,.pedido,.videos,.cuidados,.fim,.quem{grid-template-columns:minmax(0,1fr)}
-  .marcas,.outros{grid-template-columns:1fr;gap:1.5rem}
+  .marcas,.outros{grid-template-columns:minmax(0,1fr);gap:1.5rem}
 }
 @media (max-width:600px){
   .lados{grid-template-columns:1fr}.lados>div{min-height:13rem}
@@ -275,3 +275,12 @@ footer a{display:inline-block;padding:.6em 0;margin-right:1.4em}
   .ts-showcase>.work{align-self:end}
   .ts-showcase>.work img{margin-inline:auto 0;max-block-size:76svh}
 }
+/* Letra ampliada em tela estreita: nada pode passar da borda */
+fieldset{min-width:0}
+fieldset label,.papel p,.lados>div,.lados>div>*{min-width:0;overflow-wrap:anywhere}
+.lados>div{grid-template-columns:minmax(0,1fr)}
+.fora>*{max-width:100%}
+.marcas dt,.marcas dd{overflow-wrap:anywhere}
+.dx li{flex-wrap:nowrap;min-width:0;max-width:100%}
+@media (max-width:600px){.dx li{display:block}.dx li::before{display:inline-block;margin-right:.6em}.k3::before{margin-inline:.25em .85em!important}}
+@media (max-width:16em){.lista .v{grid-template-columns:minmax(0,1fr)}main b,main a{overflow-wrap:anywhere}}
