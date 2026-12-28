@@ -6,6 +6,13 @@ const ITENS = { p300: '300 g', p750: '750 g', p1: '1 kg', p2: '2 kg', band: 0, c
 const CORES = ['m', 'b', 't'], escolha = { p300: 't', p750: 'm', p1: 'b', p2: 'b', band: 'b' };
 const CHAVES = Object.keys(ITENS).flatMap(k => escolha[k] ? CORES.map(c => `${k}-${c}`) : [k]);
 const pedido = Object.fromEntries(CHAVES.map(k => [k, 0]));
+// O orçamento fica guardado no aparelho da própria pessoa: só itens, cores e quantidades, nunca os dados dela
+const limite = n => Math.min(99999, Math.max(0, Math.floor(+n || 0)));
+function lerPedido() {
+  let g = {}; try { g = JSON.parse(guarda.ler('ogando-pedido')) || {}; } catch {}
+  CHAVES.forEach(k => { pedido[k] = limite(g[k]); });
+}
+const guardarPedido = () => { const s = JSON.stringify(Object.fromEntries(CHAVES.filter(k => pedido[k]).map(k => [k, pedido[k]]))); if (s !== (guarda.ler('ogando-pedido') || '{}')) guarda.por('ogando-pedido', s); };
 const chave = k => escolha[k] ? `${k}-${escolha[k]}` : k;
 let t = T.pt, lingua = 'pt';
 const textos = () => t;
@@ -29,7 +36,7 @@ function montar(caixa) {
   caixa.innerHTML = (escolha[item] ? `<span class="cor"></span><div class="cores" role="group">${CORES.map(c => `<button type="button" class="c-${c}" data-cor="${c}"><i></i><b></b></button>`).join('')}</div>` : '') + '<span class="rotulo" aria-hidden="true"></span><span class="conta"><button type="button" class="menos">−</button><input type="number" min="0" max="99999" inputmode="numeric"><button type="button" class="mais">+</button></span>';
   if (!caixa.parentElement.dataset.k) caixa.insertAdjacentHTML('beforeend', '<dl class="ficha" hidden></dl><a class="perguntar" target="_blank" rel="noopener"></a>');
   const campo = caixa.querySelector('input');
-  const por = n => { pedido[k()] = Math.min(99999, Math.max(0, Math.floor(+n || 0))); atualizar(); };
+  const por = n => { pedido[k()] = limite(n); atualizar(); };
   caixa.querySelector('.menos').onclick = () => por(pedido[k()] - 1);
   caixa.querySelector('.mais').onclick = () => por(pedido[k()] + 1);
   campo.onchange = () => por(campo.value);
@@ -42,6 +49,7 @@ function trocarFoto(item) {
   nova.src = src;
 }
 function atualizar() {
+  guardarPedido();
   const lista = $('#lista');
   const tem = CHAVES.filter(k => pedido[k]);
   const atuais = [...lista.children].map(l => l.dataset.k).join();
@@ -83,6 +91,7 @@ function atualizar() {
     }
     const i = c.querySelector('input'); i.value = n; i.setAttribute('aria-label', `${t.qtd}: ${nome(k)}`);
   });
+  $('#limpar').hidden = !tem.length;
   $('#texto').textContent = tem.length ? '' : t.vz;
   const p = $('.pilula'); p.hidden = !tem.length; p.textContent = `${t.pil} (${total()})`;
   const m = mensagem(), a = $('#enviar'), fixo = $('#zapfixo');
@@ -118,6 +127,43 @@ function idioma(l, guardar = true) {
   if (guardar) guarda.por('ogando-idioma', l); atualizar(); ajustar(); dispatchEvent(new Event('idioma'));
 }
 $$('.passo').forEach(montar);
+// Quem volta encontra a lista como deixou, com a cor que escolheu
+lerPedido();
+for (const i in escolha) { const c = CORES.find(c => pedido[`${i}-${c}`]); if (c && !pedido[chave(i)]) { escolha[i] = c; trocarFoto(i); } }
+addEventListener('storage', e => { if (e.key === 'ogando-pedido' || e.key === null) { lerPedido(); atualizar(); } });
+$('#limpar').onclick = () => { CHAVES.forEach(k => { pedido[k] = 0; }); atualizar(); const p = $('#texto'); p.tabIndex = -1; p.focus({ preventScroll: true }); };
+
+// "Qual pote é o ideal para mim?": três perguntas, uma de cada vez
+const aj = { passo: 1, item: 'p300', cor: 't', n: 1, posto: false }, painel = $('.ajuda-painel'), abreAj = $('.ajuda-abre'), q = s => painel.querySelector(s);
+function sugerir() {
+  const k = `${aj.item}-${aj.cor}`;
+  painel.querySelectorAll('[data-passo]').forEach(d => { d.hidden = +d.dataset.passo !== aj.passo; });
+  q('.aj-volta').hidden = aj.passo === 1; q('.aj-denovo').hidden = aj.passo !== 4; q('.ajuda-pe').hidden = aj.passo === 1;
+  q('[data-resp=item]').replaceChildren(...Object.keys(ITENS).filter(i => ITENS[i]).map(i => opcao(i, t.ajAte.replace('{n}', `\u2066${ITENS[i]}\u2069`))));
+  q('[data-resp=n]').replaceChildren(...[1, 5, 10, 20, 50, 100].map(n => opcao(n, n)));
+  if (aj.passo !== 4) return;
+  const f = `${RAIZ}img/${k}.webp`, foto = q('img'); if (foto.getAttribute('src') !== f) foto.src = f; foto.alt = nome(k);
+  q('#aj-nome').textContent = nome(k).replace(ITENS[aj.item], `\u2066${ITENS[aj.item].replace(' ', '\u00a0')}\u2069`);
+  q('.cores').replaceChildren(...CORES.map(c => { const b = opcao(c, ''); b.className = `c-${c}`; b.append(document.createElement('i')); b.setAttribute('aria-label', t['c' + c]); b.setAttribute('aria-pressed', c === aj.cor); return b; }));
+  const i = q('input'); i.value = aj.n; i.setAttribute('aria-label', t.qtd); q('.aj-menos').setAttribute('aria-label', t.menos); q('.aj-mais').setAttribute('aria-label', t.mais); q('.aj-menos').setAttribute('aria-disabled', aj.n === 1);
+  const b = q('.aj-inclui'); b.dataset.t = aj.posto ? 'pil' : 'incluir'; b.textContent = t[b.dataset.t]; q('.estado').textContent = aj.posto ? `${pedido[k]} × ${nome(k)}` : '';
+}
+function opcao(v, texto) { const b = document.createElement('button'); b.type = 'button'; b.value = v; b.textContent = texto; return b; }
+const irPara = p => { aj.passo = p; aj.posto = false; sugerir(); q(`[data-passo="${p}"] h3`).focus({ preventScroll: true }); if (painel.getBoundingClientRect().top < 0) painel.scrollIntoView({ block: 'start' }); };
+const abrirAj = sim => { painel.hidden = !sim; abreAj.hidden = sim; abreAj.setAttribute('aria-expanded', sim); if (sim) irPara(1); else abreAj.focus({ preventScroll: true }); };
+abreAj.onclick = () => abrirAj(true); q('.ajuda-fecha').onclick = () => abrirAj(false);
+painel.onkeydown = e => { if (e.key === 'Escape') abrirAj(false); };
+painel.querySelectorAll('[data-resp]').forEach(d => { d.onclick = e => { const b = e.target.closest('button'); if (!b) return; aj[d.dataset.resp] = d.dataset.resp === 'n' ? +b.value : b.value; irPara(aj.passo + 1); }; });
+q('.cores').onclick = e => { const b = e.target.closest('button'); if (!b) return; aj.cor = b.value; aj.posto = false; sugerir(); q(`.cores [value=${aj.cor}]`).focus({ preventScroll: true }); };
+const quantos = n => { aj.n = Math.max(1, limite(n)); aj.posto = false; sugerir(); };
+q('.aj-menos').onclick = () => quantos(aj.n - 1); q('.aj-mais').onclick = () => quantos(aj.n + 1); q('input').onchange = e => quantos(e.target.value);
+q('.aj-volta').onclick = () => irPara(aj.passo - 1); q('.aj-denovo').onclick = () => irPara(1);
+q('.aj-inclui').onclick = () => {
+  if (aj.posto) { const d = $('#pedido'); d.scrollIntoView({ block: 'start' }); d.tabIndex = -1; d.focus({ preventScroll: true }); return; }
+  const k = `${aj.item}-${aj.cor}`; pedido[k] = limite(pedido[k] + aj.n); aj.posto = true; if (escolha[aj.item] !== aj.cor) { escolha[aj.item] = aj.cor; trocarFoto(aj.item); }
+  atualizar(); sugerir();
+};
+addEventListener('idioma', sugerir);
 $('.dados').addEventListener('input', e => {
   if (e.target.checked) $$('.uso input').forEach(i => { if (i !== e.target) i.checked = false; });
   atualizar();
@@ -151,7 +197,7 @@ let pedida = 0;
 const trocar = (l, guardar = true) => new Promise(ok => {
   const n = ++pedida, usar = () => { if (n === pedida) idioma(l, guardar); ok(true); };
   if (T[l]) return usar();
-  const s = document.createElement('script'); s.src = `${RAIZ}idiomas/${l}.js?v=18`; s.onload = usar; s.onerror = () => { s.remove(); ok(false); }; document.head.append(s);
+  const s = document.createElement('script'); s.src = `${RAIZ}idiomas/${l}.js?v=19`; s.onload = usar; s.onerror = () => { s.remove(); ok(false); }; document.head.append(s);
 });
 const simples = x => x.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
 const nomeEm = (l, em) => { try { return new Intl.DisplayNames([em], { type: 'language' }).of(l === 'fil' ? 'tl' : l) || ''; } catch { return ''; } };
@@ -252,7 +298,7 @@ function semTres() { const h = $('.tres h2'); h.dataset.t = 'comparar'; h.textCo
 // O 3D só é baixado quando a pessoa chega perto dele
 new IntersectionObserver(([e], o) => {
   if (!e.isIntersecting) return; o.disconnect();
-  const s = document.createElement('script'); s.src = `${RAIZ}tres.js?v=18`; s.onerror = semTres; document.head.append(s);
+  const s = document.createElement('script'); s.src = `${RAIZ}tres.js?v=19`; s.onerror = semTres; document.head.append(s);
 }, { rootMargin: '700px' }).observe($('.tres'));
 // A pílula some quando o orçamento já está na tela
 new IntersectionObserver(([e]) => $('.pilula').classList.toggle('some', e.isIntersecting)).observe($('.pedido'));

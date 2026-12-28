@@ -68,11 +68,11 @@
 <link rel="preload" href="../familjen.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(matchMedia('(prefers-reduced-motion:no-preference) and (min-height:500px)').matches)document.documentElement.classList.add('anima')</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-80%20-96%20794%20794%22%20color%3D%22%23fbf1e8%22%20fill%3D%22%23fbf1e8%22%3E%3Crect%20x%3D%22-80%22%20y%3D%22-96%22%20width%3D%22794%22%20height%3D%22794%22%20rx%3D%22170%22%20fill%3D%22%2379201a%22/%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M0%20301a317%20301%200%201%200%20634%200a317%20301%200%201%200-634%200ZM172%20301a145%20186%200%201%200%20290%200a145%20186%200%201%200-290%200Z%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%2242%22%20d%3D%22M311%20100C292%20190%20298%20225%20314%20272C334%20325%20346%20375%20321%20500%22/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../style.css?v=18">
-<script src="../config.js?v=18" defer></script>
-<script src="../textos.js?v=18" defer></script>
-<script src="../idiomas/te.js?v=18" defer></script>
-<script src="../app.js?v=18" defer></script>
+<link rel="stylesheet" href="../style.css?v=19">
+<script src="../config.js?v=19" defer></script>
+<script src="../textos.js?v=19" defer></script>
+<script src="../idiomas/te.js?v=19" defer></script>
+<script src="../app.js?v=19" defer></script>
 </head>
 <body>
 <a class="pular" href="#conteudo" data-t="pular">ముఖ్య విషయానికి వెళ్ళండి</a>
@@ -104,6 +104,17 @@
 
 <section class="potes" id="catalogo">
   <div class="cab"><h2 data-t="potes">డబ్బాలు</h2><p data-t="potesT">నాలుగు పరిమాణాలు. రంగు, సంఖ్య ఎంచుకోండి.</p></div>
+  <div class="ajuda">
+    <button type="button" class="btn vinho ajuda-abre" data-t="aj0" aria-expanded="false" aria-controls="ajuda-painel">నాకు ఏ డబ్బా సరైనది?</button>
+    <div class="ajuda-painel" id="ajuda-painel" role="group" data-ta="aj0" aria-label="నాకు ఏ డబ్బా సరైనది?" hidden>
+      <button type="button" class="ajuda-fecha" data-ta="fechar" aria-label="మూసివేయండి"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div data-passo="1"><h3 tabindex="-1" data-t="aj1">ప్రతి డబ్బాలో ఎంత కాఫీ ఉంచుతారు?</h3><div class="opcoes" data-resp="item"></div></div>
+      <div data-passo="2" hidden><h3 tabindex="-1" data-t="aj2">డబ్బా తెరవకుండానే కాఫీ చూడాలనుకుంటున్నారా?</h3><div class="opcoes" data-resp="cor"><button type="button" value="t" data-t="sim">అవును</button><button type="button" value="b" data-t="nao">కాదు</button></div></div>
+      <div data-passo="3" hidden><h3 tabindex="-1" data-t="aj3">మీకు ఎన్ని డబ్బాలు కావాలి?</h3><div class="opcoes" data-resp="n"></div></div>
+      <div data-passo="4" class="sugere" hidden><img width="900" height="1000" alt=""><div><p data-t="ajS">మా సూచన</p><h3 tabindex="-1" id="aj-nome"></h3><div class="cores" role="group" data-ta="cor" aria-label="రంగు"></div><span class="conta"><button type="button" class="aj-menos">−</button><input type="number" min="1" max="99999" inputmode="numeric"><button type="button" class="aj-mais">+</button></span><button type="button" class="btn vinho aj-inclui" data-t="incluir">కొటేషన్‌కు జోడించండి</button><p class="estado" role="status"></p></div></div>
+      <div class="ajuda-pe"><button type="button" class="aj-volta" data-t="voltar">వెనుకకు</button><button type="button" class="aj-denovo" data-t="denovo">మళ్లీ ప్రారంభించండి</button></div>
+    </div>
+  </div>
   <div class="trilho">
   <button class="seta volta" type="button" data-ta="ante" aria-label="మునుపటి డబ్బా"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button class="seta vai" type="button" data-ta="prox" aria-label="తదుపరి డబ్బా"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -167,6 +178,7 @@
   <div class="pedido" id="pedido">
     <h3 data-t="orc">మీ కొటేషన్</h3>
     <ul id="lista"></ul>
+    <button type="button" class="limpar" id="limpar" data-t="limpar" hidden>జాబితాను ఖాళీ చేయండి</button>
     <p id="texto"></p>
     <fieldset class="dados"><legend data-t="dados">మీ వివరాలు (ఐచ్ఛికం)</legend>
       <label><span data-t="nomeC">పేరు</span><input id="d-nome" autocomplete="name" maxlength="80"></label>
