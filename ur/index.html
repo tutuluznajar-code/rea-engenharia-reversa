@@ -68,11 +68,11 @@
 <link rel="preload" href="../familjen.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(matchMedia('(prefers-reduced-motion:no-preference) and (min-height:500px)').matches)document.documentElement.classList.add('anima')</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-80%20-96%20794%20794%22%20color%3D%22%23fbf1e8%22%20fill%3D%22%23fbf1e8%22%3E%3Crect%20x%3D%22-80%22%20y%3D%22-96%22%20width%3D%22794%22%20height%3D%22794%22%20rx%3D%22170%22%20fill%3D%22%2379201a%22/%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M0%20301a317%20301%200%201%200%20634%200a317%20301%200%201%200-634%200ZM172%20301a145%20186%200%201%200%20290%200a145%20186%200%201%200-290%200Z%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%2242%22%20d%3D%22M311%20100C292%20190%20298%20225%20314%20272C334%20325%20346%20375%20321%20500%22/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../style.css?v=19">
-<script src="../config.js?v=19" defer></script>
-<script src="../textos.js?v=19" defer></script>
-<script src="../idiomas/ur.js?v=19" defer></script>
-<script src="../app.js?v=19" defer></script>
+<link rel="stylesheet" href="../style.css?v=20">
+<script src="../config.js?v=20" defer></script>
+<script src="../textos.js?v=20" defer></script>
+<script src="../idiomas/ur.js?v=20" defer></script>
+<script src="../app.js?v=20" defer></script>
 </head>
 <body>
 <a class="pular" href="#conteudo" data-t="pular">مواد پر جائیں</a>
@@ -88,7 +88,7 @@
     <button class="lingua" type="button" id="abre-idioma" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8c5 5 5 13.4 0 18.4M12 2.8c-5 5-5 13.4 0 18.4"/></svg><span id="idioma-atual">اردو</span></button>
   </div>
   <div class="palco">
-    <img src="../img/hero.webp" width="1300" height="1400" fetchpriority="high" data-alt="ڈھکن والے سفید ڈبے کے سامنے کچی کافی کے دانوں سے بھری سفید نمونہ ٹرے" alt="ڈھکن والے سفید ڈبے کے سامنے کچی کافی کے دانوں سے بھری سفید نمونہ ٹرے">
+    <img src="../img/hero.webp" width="1300" height="1400" fetchpriority="high" data-alt="a1" alt="ڈھکن والے سفید ڈبے کے سامنے کچی کافی کے دانوں سے بھری سفید نمونہ ٹرے">
     <canvas width="900" height="970" aria-hidden="true"></canvas>
   </div>
   <div class="frase">
@@ -104,17 +104,6 @@
 
 <section class="potes" id="catalogo">
   <div class="cab"><h2 data-t="potes">ڈبے</h2><p data-t="potesT">چار سائز۔ رنگ اور تعداد منتخب کریں۔</p></div>
-  <div class="ajuda">
-    <button type="button" class="btn vinho ajuda-abre" data-t="aj0" aria-expanded="false" aria-controls="ajuda-painel">میرے لیے کون سا ڈبہ صحیح ہے؟</button>
-    <div class="ajuda-painel" id="ajuda-painel" role="group" data-ta="aj0" aria-label="میرے لیے کون سا ڈبہ صحیح ہے؟" hidden>
-      <button type="button" class="ajuda-fecha" data-ta="fechar" aria-label="بند کریں"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <div data-passo="1"><h3 tabindex="-1" data-t="aj1">ہر ڈبے میں کتنی کافی رکھیں گے؟</h3><div class="opcoes" data-resp="item"></div></div>
-      <div data-passo="2" hidden><h3 tabindex="-1" data-t="aj2">کیا آپ ڈبہ کھولے بغیر کافی دیکھنا چاہتے ہیں؟</h3><div class="opcoes" data-resp="cor"><button type="button" value="t" data-t="sim">ہاں</button><button type="button" value="b" data-t="nao">نہیں</button></div></div>
-      <div data-passo="3" hidden><h3 tabindex="-1" data-t="aj3">آپ کو کتنے ڈبے چاہییں؟</h3><div class="opcoes" data-resp="n"></div></div>
-      <div data-passo="4" class="sugere" hidden><img width="900" height="1000" alt=""><div><p data-t="ajS">ہماری تجویز</p><h3 tabindex="-1" id="aj-nome"></h3><div class="cores" role="group" data-ta="cor" aria-label="رنگ"></div><span class="conta"><button type="button" class="aj-menos">−</button><input type="number" min="1" max="99999" inputmode="numeric"><button type="button" class="aj-mais">+</button></span><button type="button" class="btn vinho aj-inclui" data-t="incluir">کوٹیشن میں شامل کریں</button><p class="estado" role="status"></p></div></div>
-      <div class="ajuda-pe"><button type="button" class="aj-volta" data-t="voltar">واپس</button><button type="button" class="aj-denovo" data-t="denovo">دوبارہ شروع کریں</button></div>
-    </div>
-  </div>
   <div class="trilho">
   <button class="seta volta" type="button" data-ta="ante" aria-label="پچھلا ڈبہ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button class="seta vai" type="button" data-ta="prox" aria-label="اگلا ڈبہ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -130,7 +119,7 @@
 <section class="tres" id="potes-3d">
   <h2 data-t="titulo3">ڈبے 3D میں دیکھیں</h2>
   <div class="cena3d">
-    <img src="../img/comparar.webp" width="1600" height="760" loading="lazy" data-alt="سائز کا موازنہ کریں" alt="سائز کا موازنہ کریں">
+    <img src="../img/comparar.webp" width="1600" height="760" loading="lazy" data-alt="comparar" alt="سائز کا موازنہ کریں">
     <canvas tabindex="0" role="img"></canvas>
     <div class="nomes" aria-hidden="true"><span>300 g</span><span>750 g</span><span>1 kg</span><span>2 kg</span></div>
     <p class="sistema" role="status" data-t="sistema">میل فیمیل اسٹیکنگ سسٹم</p>
@@ -153,7 +142,7 @@
 
 <section class="cusp">
   <h2 data-t="cusp">تھوک دان</h2>
-  <img src="../img/cusp.webp" width="1300" height="1700" loading="lazy" data-alt="تھوک دان" alt="تھوک دان">
+  <img src="../img/cusp.webp" width="1300" height="1700" loading="lazy" data-alt="a4" alt="تھوک دان">
   <div><p data-t="cuspT">کافی چکھنے کی میز کے لیے۔</p><div class="passo" data-item="cusp"></div></div>
 </section>
 
