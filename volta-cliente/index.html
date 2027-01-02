@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoltaCliente</title>
+<meta name="claude:search" content="Ferramenta para trazer de volta clientes antigos de empresas locais. A pessoa cola a lista de clientes, vê quanto dinheiro está parado, chama cada um pelo WhatsApp com mensagem pronta e fecha a comissão do mês. Visual de letreiro pintado em amarelo e azul.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Passion+One:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--y:#ffd51f;--b:#1638c9;--r:#d81f2a;--w:#fff;--ink:#0d1747;--soft:#eef1ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--w);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Passion One",Impact,sans-serif;font-weight:700;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:34px;color:var(--b)}h3{margin:0;font-size:18px}p{margin:0;max-width:66ch}
+.in{max-width:1120px;margin:auto;padding-inline:20px}
+header{background:var(--b);color:#fff}
+header .in{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:12px}
+header h1{font-size:34px;color:var(--y)}
+header div div{display:flex;gap:8px;flex:0 1 420px}
+button,select,input,textarea,.btn{font:inherit;min-height:44px;border-radius:8px;border:2px solid var(--b);padding:8px 14px;background:#fff;color:var(--ink)}
+input,select,textarea{width:100%}textarea{min-height:130px;resize:vertical}
+button,.btn{font-weight:800;color:var(--b);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;flex:none}
+button:hover,.btn:hover{background:var(--soft)}
+.go{background:var(--b);color:#fff}.go:hover{background:#0f2aa0}
+.red{color:var(--r);border-color:var(--r)}
+:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+nav{background:var(--b)}nav .in{display:flex;overflow-x:auto}
+nav button{border:0;border-radius:8px 8px 0 0;background:none;color:#fff;padding-inline:16px}
+nav button:hover{background:#0f2aa0}nav [aria-current]{background:var(--y);color:var(--ink)}nav [aria-current]:hover{background:var(--y)}
+.hero{background:var(--y)}.hero .in{padding-block:36px 40px}
+.hero h2{font-size:clamp(30px,5vw,46px);max-width:22ch}
+.big{font-size:clamp(68px,15vw,168px);color:var(--b);text-shadow:.035em .035em 0 var(--r);margin-block:14px 20px;white-space:nowrap}
+.hero p{font-size:18px}
+main section{padding-block:34px}main section>*+*{margin-top:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 48px;gap:12px;align-items:center;margin-top:10px}
+.bar i{display:block;height:30px;background:var(--b);border-radius:0 6px 6px 0;min-width:3px}.bar b{text-align:right}
+.item{border-top:2px solid var(--b);padding-block:18px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+.item:last-child{border-bottom:2px solid var(--b)}
+.msg{background:var(--soft);padding:12px 14px;border-radius:4px 14px 14px 14px;overflow-wrap:anywhere;margin-bottom:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+label{display:block;font-weight:600}label input,label select,label textarea{font-weight:400;margin-top:4px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px 10px 0;border-bottom:1px solid #b9c3f3;overflow-wrap:anywhere}
+.warn{background:var(--r);color:#fff;padding:12px 20px;font-weight:600}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:#fff;border-radius:8px;padding:8px 8px 8px 16px;display:flex;gap:14px;align-items:center;z-index:5}
+#toast button{min-height:44px;border:0;background:var(--y);color:var(--ink)}
+[hidden]{display:none!important}
+dialog{border:3px solid var(--b);border-radius:12px;padding:22px;width:min(520px,calc(100% - 24px));color:var(--ink)}dialog::backdrop{background:#0d1747b0}
+dialog form>*+*{margin-top:14px}
+details{border-top:1px solid #b9c3f3;padding-top:12px}summary{font-weight:600;cursor:pointer;min-height:32px}
+@media(max-width:640px){.item{grid-template-columns:minmax(0,1fr)}.hide{display:none}.bar{grid-template-columns:minmax(0,120px) minmax(0,1fr) 36px}}
+</style></head><body>
+<div id="nosave" class="warn" hidden>Este navegador não está guardando os dados. Copie o backup em Ajustes antes de fechar.</div>
+<header><div class="in"><h1>VoltaCliente</h1><div><select id="company" aria-label="Empresa"></select><button id="newco">Nova empresa</button></div></div></header>
+<nav><div class="in" id="tabs"></div></nav>
+<main id="main"></main>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg" aria-label="Formulário"></dialog>
+<script src="core.js"></script>
+<script>
+{
+const C = Core, $ = s => document.querySelector(s), KEY = 'volta-cliente-v1';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const brl = (n, cents = 2) => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: cents, maximumFractionDigits: cents });
+const br = s => s ? s.split('-').reverse().join('/') : 'sem data';
+const today = () => C.iso(new Date());
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const plural = (n, um, mais) => `${n} ${n === 1 ? um : mais}`;
+const ramos = { // ponto de partida: confirme com o dono
+  'Ar-condicionado': ['a limpeza do ar-condicionado', 6, 200], 'Dedetização': ['a dedetização', 6, 250], 'Caixa d’água': ['a limpeza da caixa d’água', 6, 300],
+  'Oficina': ['a troca de óleo', 6, 250], 'Estética automotiva': ['a lavagem detalhada', 3, 180], 'Barbearia': ['o corte', 1, 50],
+  'Salão de beleza': ['o cuidado com o cabelo', 2, 150], 'Pet shop': ['o banho', 1, 80], 'Outro': ['o serviço', 6, 150]
+};
+const company = (name, ramo) => ({
+  id: uid(), name, ramo, service: ramos[ramo][0], cycle: ramos[ramo][1], ticket: ramos[ramo][2], rate: 5, limit: 20, fee: 15, window: 30,
+  msg1: 'Oi, {nome}! Aqui é da {empresa}. Já faz {tempo} desde {servico}. Quer que eu veja um horário para você esta semana? Se preferir não receber mensagens, é só me avisar.',
+  msg2: 'Oi, {nome}! Passando só para saber se você quer agendar {servico}. Se não for o momento, sem problema, não insisto mais.',
+  clients: [], log: [], wins: []
+});
+function demo() {
+  const co = company('Clima Bom (exemplo)', 'Ar-condicionado'), t = today();
+  const names = 'Ana Lima,Bruno Reis,Carla Dias,Diego Nunes,Elisa Prado,Fábio Melo,Gisele Rocha,Hugo Alves,Iara Costa,João Teles,Karen Luz,Léo Martins,Marta Gomes,Nilo Braga,Olga Pires,Paulo Sá,Rita Moura,Sérgio Leal'.split(',');
+  co.demo = true;
+  co.clients = names.map((name, i) => ({ id: uid(), name, phone: null, last: C.addDays(t, -(70 + i * 31)), service: '', value: [180, 200, 360, 540][i % 4], status: 'novo', attempts: 0, contact: null, pause: null }));
+  return co;
+}
+const STAT = { novo: 'A chamar', contatado: 'Chamado', agendado: 'Agendado', sair: 'Não enviar' };
+const TABS = { diagnostico: 'Diagnóstico', fila: 'Chamar hoje', clientes: 'Clientes', fechamento: 'Fechamento', ajustes: 'Ajustes' };
+let db, tab = 'diagnostico', find = '', month = today().slice(0, 7), draft = '', undo = null, timer;
+const valid = d => d && Array.isArray(d.companies) && d.companies.length && d.companies.every(c => c.id && Array.isArray(c.clients) && Array.isArray(c.log) && Array.isArray(c.wins));
+try { const d = JSON.parse(localStorage.getItem(KEY)); if (valid(d)) db = d; } catch {}
+if (!db) { const d = demo(); db = { companies: [d], cur: d.id }; }
+const cur = () => db.companies.find(c => c.id === db.cur) || db.companies[0];
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); $('#nosave').hidden = true; } catch { $('#nosave').hidden = false; } }
+function toast(text, canUndo) {
+  clearTimeout(timer); const el = $('#toast');
+  el.innerHTML = `<span>${esc(text)}</span><button data-do="${canUndo ? 'undo' : 'hide'}">${canUndo ? 'Desfazer' : 'Fechar'}</button>`;
+  el.hidden = false; timer = setTimeout(() => el.hidden = true, 9000);
+}
+function put(co, text) { // troca a empresa atual e guarda a versão anterior
+  undo = JSON.stringify(db); db = { ...db, companies: db.companies.map(c => c.id === co.id ? co : c) }; save(); draw(); if (text) toast(text, true);
+}
+async function copy(text, what) {
+  try { await navigator.clipboard.writeText(text); toast(what + ' copiado'); }
+  catch { dialog(`<h2>Copie o texto</h2><textarea id="copytext" readonly>${esc(text)}</textarea><button type="button" data-do="close">Fechar</button>`); $('#copytext').select(); }
+}
+function dialog(html, submit) {
+  const d = $('#dlg'); d.innerHTML = `<form>${html}</form>`;
+  d.firstChild.onsubmit = e => { e.preventDefault(); if (submit && submit(new FormData(e.target)) !== false) d.close(); };
+  if (!d.open) d.showModal();
+}
+const buttons = ok => `<div class="row"><button class="go">${ok}</button><button type="button" data-do="close">Cancelar</button></div>`;
+
+const views = {
+  diagnostico(co) {
+    const d = C.diagnose(co, today()), max = Math.max(1, ...d.bands);
+    return `<div class="hero"><div class="in"><h2>${d.overdue ? 'Dinheiro parado na lista de clientes' : 'Nenhum retorno vencido nesta lista'}</h2>
+    <div class="big">${brl(d.potential, 0)}</div>
+    <p><b>${plural(d.overdue, 'cliente já passou', 'clientes já passaram')} da hora de voltar</b> na ${esc(co.name)}. Se ${co.rate}% voltarem, são cerca de ${brl(d.expected, 0)} em serviços. É uma estimativa, não uma promessa.</p>
+    <div class="row" style="margin-top:20px"><button class="go" data-tab="fila">Ver quem chamar hoje</button><button data-do="report">Copiar diagnóstico</button></div></div></div>
+    <div class="in"><section><h2>Há quanto tempo venceu</h2><div>${['Até 3 meses', '3 a 12 meses', 'Mais de 1 ano'].map((l, i) => `<div class="bar"><span>${l}</span><i style="width:${d.bands[i] / max * 100}%"></i><b>${d.bands[i]}</b></div>`).join('')}</div>
+    <p>Dos ${d.total} clientes, ${d.soon} vencem nos próximos 30 dias, ${d.ok} estão em dia, ${d.noDate} não têm data e ${d.out} pediram para não receber mensagens.</p></section>
+    <section><h2>Colar a lista de clientes</h2><p>Copie as linhas do Excel ou Google Planilhas e cole aqui. Precisa de telefone com DDD e data do último serviço. Nome, serviço e valor ajudam. A lista fica só neste navegador.</p>
+    ${co.demo ? '<p><b>Esta é uma empresa de exemplo, com pessoas inventadas.</b> Crie a sua em “Nova empresa” antes de colar.</p>' : `<textarea id="paste" aria-label="Lista de clientes" placeholder="Nome&#9;Telefone&#9;Último serviço&#9;Serviço&#9;Valor">${esc(draft)}</textarea>
+    <div class="row"><button class="go" data-do="import">Importar lista</button><label class="btn">Abrir arquivo CSV<input id="file" type="file" accept=".csv,.txt,.tsv" hidden></label></div>`}</section></div>`;
+  },
+  fila(co) {
+    const q = C.queue(co, today()), booked = co.clients.filter(c => c.status === 'agendado');
+    const replied = co.clients.filter(c => c.status === 'contatado' && !q.list.includes(c)).sort((a, b) => b.contact.localeCompare(a.contact));
+    const item = (c, send) => { const m = C.message(co, c, today());
+      return `<article class="item"><div><h3>${esc(c.name || 'Sem nome')}</h3><div>Último serviço: ${br(c.last)}</div><div>Valor provável: ${brl(C.worth(c, co))}</div>${c.contact && !send ? `<div>Chamado em ${br(c.contact)}</div>` : ''}${send && c.attempts ? '<b>Segunda e última mensagem</b>' : ''}</div>
+      <div>${send ? `<div class="msg">${esc(m)}</div>` : ''}<div class="row">${send ? (c.phone ? `<a class="btn go" target="_blank" rel="noopener" href="https://wa.me/${c.phone}?text=${encodeURIComponent(m)}">Abrir no WhatsApp</a>` : '') + `<button data-act="enviei" data-id="${c.id}">Marcar enviada</button>` : ''}
+      ${!send && c.status !== 'agendado' ? `<button data-act="agendou" data-id="${c.id}">Agendou</button>` : ''}${send ? '' : `<button class="go" data-act="pagou" data-id="${c.id}">Pagou</button>`}
+      <button data-act="agora-nao" data-id="${c.id}">Agora não</button><button class="red" data-act="sair" data-id="${c.id}">Não enviar mais</button></div></div></article>`; };
+    return `<div class="in"><section><h2>Chamar hoje</h2><p>${plural(q.sent, 'mensagem marcada', 'mensagens marcadas')} hoje, de um limite de ${co.limit}. ${plural(q.waiting, 'pessoa espera', 'pessoas esperam')} contato. Use o WhatsApp da própria empresa.</p>
+    ${q.list.length ? `<div>${q.list.map(c => item(c, true)).join('')}</div>` : `<p><b>${q.waiting ? 'Limite de hoje atingido. Continue amanhã.' : 'Ninguém para chamar agora. Importe mais clientes no Diagnóstico.'}</b></p>`}</section>
+    ${booked.length ? `<section><h2>Agendados</h2><div>${booked.map(c => item(c)).join('')}</div></section>` : ''}
+    ${replied.length ? `<section><h2>Já chamados</h2><div>${replied.slice(0, 100).map(c => item(c)).join('')}</div></section>` : ''}</div>`;
+  },
+  clientes(co) {
+    return `<div class="in"><section><h2>Clientes</h2><div class="row"><input id="find" type="search" style="flex:1" placeholder="Buscar por nome ou telefone" aria-label="Buscar cliente" value="${esc(find)}"><button class="go" data-do="addcl">Adicionar cliente</button></div><div id="list">${rows(co)}</div></section></div>`;
+  },
+  fechamento(co) {
+    const f = C.closing(co, month);
+    return `<div class="hero"><div class="in"><h2>Serviços recuperados no mês</h2><div class="big">${brl(f.recovered, 0)}</div>
+    <p>Comissão a receber: <b>${brl(f.fee)}</b>, de ${plural(f.count, 'serviço pago', 'serviços pagos')} após ${plural(f.sent, 'mensagem', 'mensagens')}.</p>
+    <div class="row" style="margin-top:20px"><input id="month" type="month" aria-label="Mês" style="width:200px" value="${month}"><button class="go" data-do="bill">Copiar fechamento</button></div></div></div>
+    <div class="in"><section><h2>Serviços pagos</h2>${f.wins.length ? `<table><thead><tr><th>Cliente</th><th>Pago em</th><th class="hide">Chamado em</th><th>Valor</th><th>Comissão</th></tr></thead><tbody>${f.wins.map(w => `<tr><td>${esc(w.name || 'Sem nome')}</td><td>${br(w.date)}</td><td class="hide">${w.contact ? br(w.contact) : 'não chamado'}</td><td>${brl(w.value)}</td><td>${w.counts ? brl(Math.round(w.value * w.fee) / 100) : 'não conta'}</td></tr>`).join('')}</tbody></table>` : '<p>Nenhum pagamento neste mês. Quando alguém pagar, marque “Pagou” em Chamar hoje.</p>'}
+    <p>Só conta quem pagou até ${co.window} dias depois da sua última mensagem.</p></section></div>`;
+  },
+  ajustes(co) {
+    const num = (k, l, min, max, step = 1) => `<label>${l}<input id="s-${k}" name="${k}" type="number" required min="${min}" max="${max}" step="${step}" value="${co[k]}"></label>`;
+    return `<div class="in"><section><h2>Ajustes da empresa</h2><form id="settings"><div class="two"><label>Nome<input id="s-name" name="name" required value="${esc(co.name)}"></label>
+    <label>Serviço, como aparece na mensagem<input id="s-service" name="service" required value="${esc(co.service)}"></label>${num('cycle', 'Voltar a cada (meses)', 1, 60)}${num('ticket', 'Valor médio (R$)', 0, 1000000, .01)}
+    ${num('rate', 'Retorno estimado (%)', 0, 100, .5)}${num('limit', 'Mensagens por dia', 1, 50)}${num('fee', 'Sua comissão (%)', 0, 100, .5)}${num('window', 'Prazo da comissão (dias)', 1, 180)}</div>
+    <div class="two" style="margin-block:16px"><label>Primeira mensagem<textarea id="s-msg1" name="msg1" required>${esc(co.msg1)}</textarea></label><label>Segunda mensagem, após 4 dias<textarea id="s-msg2" name="msg2" required>${esc(co.msg2)}</textarea></label></div>
+    <p>Estes campos são trocados sozinhos: {nome}, {empresa}, {servico}, {tempo}.</p><button class="go" style="margin-top:14px">Salvar ajustes</button></form></section>
+    <section><h2>Backup</h2><p>Os dados ficam só neste navegador. Se você limpar o histórico ou trocar de aparelho, eles somem. Guarde um backup toda semana.</p><div class="row"><button class="go" data-do="backup">Copiar backup</button>${top === window ? '<button data-do="download">Baixar backup</button>' : ''}<button data-do="restore">Restaurar backup</button><button class="red" data-do="delco">Excluir empresa</button></div></section></div>`;
+  }
+};
+function rows(co) {
+  const f = find.toLowerCase(), digits = find.replace(/\D/g, '');
+  const l = co.clients.filter(c => !f || c.name.toLowerCase().includes(f) || (digits && (c.phone || '').includes(digits)));
+  return l.length ? `<table><thead><tr><th>Nome</th><th class="hide">Telefone</th><th>Último serviço</th><th>Situação</th><th></th></tr></thead><tbody>${l.slice(0, 200).map(c => `<tr><td>${esc(c.name || 'Sem nome')}</td><td class="hide">${c.phone ? '+' + c.phone : 'exemplo'}</td><td>${br(c.last)}</td><td>${STAT[c.status]}</td><td><button data-do="editcl" data-id="${c.id}" aria-label="Editar ${esc(c.name)}">Editar</button></td></tr>`).join('')}</tbody></table>${l.length > 200 ? `<p>Mostrando 200 de ${l.length}. Use a busca para achar os outros.</p>` : ''}` : '<p>Nenhum cliente encontrado.</p>';
+}
+function draw() {
+  const co = cur();
+  $('#company').innerHTML = db.companies.map(c => `<option value="${c.id}"${c === co ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
+  $('#tabs').innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-tab="${k}"${k === tab ? ' aria-current="page"' : ''}>${v}</button>`).join('');
+  $('#main').innerHTML = views[tab](co);
+}
+function runImport() {
+  const r = C.importTable(draft), co = cur();
+  if (!r.clients.length) return dialog(`<h2>Nenhuma linha importada</h2><p>Confira se há uma coluna com telefone e DDD e outra com data, como 15/03/2026.</p>${bad(r)}<button type="button" data-do="close">Fechar</button>`);
+  const m = C.merge(co.clients, r.clients, uid); draft = '';
+  put({ ...co, clients: m.list }, `${plural(m.added, 'cliente novo', 'clientes novos')}, ${plural(r.clients.length - m.added, 'linha de quem já estava', 'linhas de quem já estava')} na lista`);
+  if (r.rejected.length) dialog(`<h2>${plural(r.rejected.length, 'linha ficou', 'linhas ficaram')} de fora</h2>${bad(r)}<button type="button" data-do="close">Entendi</button>`);
+}
+const bad = r => r.rejected.slice(0, 15).map(x => `<p><b>Linha ${x.line}:</b> ${x.why}. ${esc(x.text.slice(0, 90))}</p>`).join('') + (r.rejected.length > 15 ? `<p>E mais ${r.rejected.length - 15}.</p>` : '');
+function editClient(id) {
+  const co = cur(), c = co.clients.find(x => x.id === id) || { name: '', phone: '', last: '', service: '', value: null, status: 'novo' };
+  dialog(`<h2>${id ? 'Editar cliente' : 'Adicionar cliente'}</h2><label>Nome<input name="name" value="${esc(c.name)}"></label><label>Telefone com DDD<input name="phone" inputmode="tel" value="${c.phone ? c.phone.slice(2) : ''}"></label>
+  <label>Último serviço<input name="last" type="date" value="${c.last || ''}"></label><label>Serviço, se for diferente do padrão<input name="service" value="${esc(c.service)}"></label><label>Valor (R$)<input name="value" inputmode="decimal" value="${c.value === null ? '' : String(c.value).replace('.', ',')}"></label>
+  <label>Situação<select name="status">${Object.entries(STAT).filter(([k]) => k !== 'contatado' || c.contact).map(([k, v]) => `<option value="${k}"${k === c.status ? ' selected' : ''}>${v}</option>`).join('')}</select></label><p id="err" role="alert" style="color:var(--r);font-weight:600"></p>${buttons('Salvar cliente')}${id ? `<button type="button" class="red" data-do="delcl" data-id="${id}">Excluir cliente</button>` : ''}`, f => {
+    const phone = C.normPhone(f.get('phone')), raw = f.get('value').trim(), value = C.parseMoney(raw);
+    const fail = t => { $('#err').textContent = t; return false; };
+    if (!phone && !co.demo) return fail('Digite o telefone com DDD, como 11 98765-4321.');
+    if (raw && value === null) return fail('Digite o valor em números, como 250,00.');
+    if (phone && co.clients.some(x => x.phone === phone && x.id !== id)) return fail('Este telefone já está na lista.');
+    const n = { attempts: 0, contact: null, pause: null, ...c, id: id || uid(), name: f.get('name').trim(), phone, last: f.get('last') || null, service: f.get('service').trim(), value, status: f.get('status') };
+    if (n.status === 'novo' && c.status !== 'novo') Object.assign(n, { attempts: 0, pause: null });
+    put({ ...co, clients: id ? co.clients.map(x => x.id === id ? n : x) : [...co.clients, n] }, 'Cliente salvo');
+  });
+}
+const cmds = {
+  undo() { if (undo) { db = JSON.parse(undo); undo = null; save(); draw(); } $('#toast').hidden = true; }, hide() { $('#toast').hidden = true; }, close() { $('#dlg').close(); },
+  import() { draft.trim() ? runImport() : toast('Cole a lista primeiro'); },
+  addcl() { editClient(); }, editcl(id) { editClient(id); },
+  delcl(id) { $('#dlg').close(); const co = cur(); put({ ...co, clients: co.clients.filter(c => c.id !== id) }, 'Cliente excluído'); },
+  report() { const co = cur(), d = C.diagnose(co, today()); copy(`Diagnóstico da ${co.name}\n\n${d.overdue} clientes já passaram da hora de voltar.\nValor desses serviços: ${brl(d.potential)}.\nSe ${co.rate}% voltarem: cerca de ${brl(d.expected)} (estimativa, não promessa).\n\nEu chamo esses clientes pelo WhatsApp da empresa. Você só paga ${co.fee}% do que for pago em até ${co.window} dias após a mensagem. Sem retorno, sem custo.`, 'Diagnóstico'); },
+  bill() { const co = cur(), f = C.closing(co, month); copy(`Fechamento ${month.split('-').reverse().join('/')}: ${co.name}\n\nMensagens enviadas: ${f.sent}\n${f.wins.filter(w => w.counts).map(w => `${br(w.date)} ${w.name || 'Sem nome'}: ${brl(w.value)}`).join('\n')}\n\nTotal recuperado: ${brl(f.recovered)}\nComissão: ${brl(f.fee)}`, 'Fechamento'); },
+  backup() { copy(JSON.stringify(db), 'Backup'); },
+  download() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db)], { type: 'application/json' })); a.download = `voltacliente-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); },
+  restore() { dialog(`<h2>Restaurar backup</h2><p>Isto substitui todos os dados atuais.</p><label>Cole o backup<textarea name="data" required></textarea></label><p id="err" role="alert" style="color:var(--r);font-weight:600"></p>${buttons('Restaurar backup')}`, f => {
+    let d; try { d = JSON.parse(f.get('data')); } catch {}
+    if (!valid(d)) { $('#err').textContent = 'Este texto não é um backup completo do VoltaCliente.'; return false; }
+    undo = JSON.stringify(db); db = d; save(); draw(); toast('Backup restaurado', true); }); },
+  delco() { const co = cur(); undo = JSON.stringify(db); let l = db.companies.filter(c => c !== co); if (!l.length) l = [demo()]; db = { companies: l, cur: l[0].id }; tab = 'diagnostico'; save(); draw(); toast(`${co.name} excluída`, true); }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const { tab: t, do: d, act, id } = b.dataset;
+  if (t) { tab = t; draw(); scrollTo(0, 0); }
+  else if (d) cmds[d](id);
+  else if (act === 'pagou') {
+    const co = cur(), c = co.clients.find(x => x.id === id);
+    dialog(`<h2>Quanto ${esc(c.name || 'o cliente')} pagou?</h2><label>Valor recebido (R$)<input name="v" inputmode="decimal" required value="${String(C.worth(c, co)).replace('.', ',')}"></label><p id="err" role="alert" style="color:var(--r);font-weight:600"></p>${buttons('Registrar pagamento')}`, f => {
+      const v = C.parseMoney(f.get('v')); if (!v) { $('#err').textContent = 'Digite um valor maior que zero, como 250,00.'; return false; }
+      put(C.act(cur(), id, 'pagou', today(), v, uid), 'Pagamento registrado'); });
+  } else if (act) put(C.act(cur(), id, act, today()), { enviei: 'Mensagem marcada como enviada', agendou: 'Marcado como agendado', 'agora-nao': 'Pausado até o próximo ciclo', sair: 'Não receberá mais mensagens' }[act]);
+});
+$('#newco').onclick = () => dialog(`<h2>Nova empresa</h2><label>Nome da empresa<input name="name" required></label><label>Ramo<select name="ramo">${Object.keys(ramos).map(r => `<option>${r}</option>`).join('')}</select></label><p>O ramo preenche prazo e valor médio. Confirme os dois com o dono em Ajustes.</p>${buttons('Criar empresa')}`, f => {
+  const c = company(f.get('name').trim() || 'Empresa', f.get('ramo')); undo = JSON.stringify(db); db = { companies: [...db.companies, c], cur: c.id }; tab = 'diagnostico'; draft = ''; save(); draw(); toast('Empresa criada. Agora cole a lista.', true); });
+$('#company').onchange = e => { db.cur = e.target.value; draft = find = ''; save(); draw(); };
+document.addEventListener('input', e => { if (e.target.id === 'paste') draft = e.target.value; if (e.target.id === 'find') { find = e.target.value; $('#list').innerHTML = rows(cur()); } });
+document.addEventListener('change', async e => {
+  if (e.target.id === 'month' && e.target.value) { month = e.target.value; draw(); }
+  if (e.target.id === 'file' && e.target.files[0]) {
+    const buf = await e.target.files[0].arrayBuffer(); // Excel brasileiro costuma salvar CSV em windows-1252
+    try { draft = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { draft = new TextDecoder('windows-1252').decode(buf); }
+    runImport();
+  }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'settings') return; e.preventDefault();
+  const co = { ...cur() }; for (const [k, v] of new FormData(e.target)) co[k] = typeof co[k] === 'number' ? Number(v) : v.trim();
+  put(co, 'Ajustes salvos');
+});
+const start = d => { if (d?.tab) { tab = d.tab; draft = d.draft; find = d.find; month = d.month; } save(); draw(); };
+window.claude?.hot?.snapshot(() => ({ tab, draft, find, month }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
+}
+</script></body></html>
