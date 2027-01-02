@@ -5,6 +5,7 @@ const rotas = [
   [/^o-(.+)$/, () => import('./cliente.js'), 'orcamento'],
   [/^c-(.+)$/, () => import('./cliente.js'), 'cobranca'],
   [/^a-(.+)$/, () => import('./app.js'), 'aceite'],
+  [/^l-(.+)$/, () => import('./app.js'), 'liberar'],
   [/^ver-(.+)$/, () => import('./app.js'), 'previa'],
   [/^v-(.+)$/, () => import('./app.js'), 'ver'],
   [/^e-(.+)$/, () => import('./app.js'), 'editar'],
