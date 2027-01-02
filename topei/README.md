@@ -12,9 +12,11 @@ Endereço: https://tutuluznajar-code.github.io/rea-engenharia-reversa/topei/. Se
 
 Ligada em `config.js`: preço, envios grátis, Pix do dono e chave pública. A parte secreta da chave fica só com o dono e nunca entra no repositório.
 
-1. O assinante paga pelo app e toca em "Enviar comprovante". A mensagem traz um link para `dono.html` com o número preenchido.
+Com `liberarSozinho: true`, a pessoa paga, toca em "Já paguei" e o Pro liga por 31 dias. Ninguém confere: quem mentir usa de graça. Com `false`, o Pro só liga depois do dono:
+
+1. O assinante toca em "Enviar comprovante". A mensagem traz um link para `dono.html` com o número preenchido.
 2. O dono confere o dinheiro no banco, toca em "O dinheiro caiu, liberar" e manda a liberação.
-3. O assinante toca no link que recebeu e o Pro liga.
+3. O assinante toca no link que recebeu.
 
 A lista de assinantes fica só no navegador do dono.
 

@@ -15,13 +15,13 @@ export function qrSvg(texto) {
   s.append(p); return s;
 }
 
-export function blocoPix({ perfil, centavos, id, titulo }) {
+export function blocoPix({ perfil, centavos, id, titulo, nota }) {
   const codigo = pixCopiaCola({ tipo: perfil.pixTipo, chave: perfil.pixChave, nome: perfil.nome, cidade: perfil.cidade, centavos, id });
   return h('section.pix', null,
     h('h2', null, titulo), h('p.valor', null, reais(centavos)),
     qrSvg(codigo),
     h('button.bt', { type: 'button', onclick: () => copiar(codigo, 'Código Pix copiado. Cole no app do banco.') }, 'Copiar código Pix'),
-    h('p.miudo', null, `Antes de confirmar, veja no banco se o nome que aparece é de quem você contratou. Chave: ${perfil.pixChave}`));
+    h('p.miudo', null, nota || `Antes de confirmar, veja no banco se o nome que aparece é de quem você contratou. Chave: ${perfil.pixChave}`));
 }
 
 // aoTrocar(indice, ligado) liga as caixas dos opcionais
