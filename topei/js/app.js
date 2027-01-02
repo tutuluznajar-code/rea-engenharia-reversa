@@ -304,17 +304,19 @@ export async function perfil() {
     if (t) el.pixTipo.value = t;
   };
   const tipos = { cpf: 'CPF', cnpj: 'CNPJ', celular: 'Celular', email: 'E-mail', aleatoria: 'Aleatória' };
-  const form = h('form', { novalidate: true, onsubmit: (e) => {
-    e.preventDefault(); let primeiro = null;
+  // Sem submit de verdade: molduras como a do claude.ai podem bloquear formulários
+  const salvarPerfil = () => {
+    let primeiro = null;
     for (const k of Object.keys(ok)) { const m = ok[k](el[k].value); erros[k].textContent = m; el[k].setAttribute('aria-invalid', String(!!m)); if (m && !primeiro) primeiro = el[k]; }
     if (primeiro) return primeiro.focus();
     for (const k of Object.keys(el)) p[k] = el[k].value.trim();
     p.fone = foneBr(p.fone); guardar(); avisar('Dados salvos'); voltarPara = ''; if (volta) ir(volta);
-  } },
+  };
+  const form = h('div', { onkeydown: (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') salvarPerfil(); } },
   h('div.par', null, campo('nome', 'Nome no orçamento', { maxlength: 60, autocomplete: 'name' }), campo('oficio', 'O que você faz', { maxlength: 60, placeholder: 'Eletricista' }), campo('fone', 'Seu WhatsApp', { inputmode: 'tel', autocomplete: 'tel' }), campo('cidade', 'Cidade', { maxlength: 40 }),
     h('div.campo', null, h('label', { for: 'pixTipo' }, 'Tipo da chave Pix'), el.pixTipo = h('select', { id: 'pixTipo' }, Object.entries(tipos).map(([v, t]) => h('option', { value: v, selected: v === p.pixTipo }, t)))),
     campo('pixChave', 'Chave Pix', { maxlength: 80, autocapitalize: 'off', spellcheck: 'false' })),
-  h('button.bt', { type: 'submit' }, volta ? 'Salvar e continuar' : 'Salvar'),
+  h('button.bt', { type: 'button', onclick: salvarPerfil }, volta ? 'Salvar e continuar' : 'Salvar'),
   h('p.miudo', null, 'Seu cliente vê esses dados no link. Use a chave Pix que você já passa para clientes.'));
 
   const colado = h('textarea', { id: 'backup', rows: 3, placeholder: 'Cole aqui o texto do backup' });

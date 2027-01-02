@@ -70,7 +70,7 @@ main>section{margin-bottom:34px}
 .comeco{background:#fff;padding:32px 24px}
 summary{cursor:pointer;font-weight:600;padding:12px 0}.colar .bt,details .bt{margin-top:10px}
 .dupla{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start}
-.dupla+section{margin-top:34px}form .miudo{margin-top:14px}
+.dupla+section{margin-top:34px}.bt+.miudo{margin-top:14px}
 .ditar{background:var(--amarela);padding:20px}.ditar label{font-size:19px;font-weight:700;display:block;margin-bottom:8px}.ditar .miudo{margin:12px 0 0}
 .editaveis fieldset{border:0;margin:0 0 10px;padding:16px;background:#fff}
 .trio{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px}.base{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.base .linha{flex:1 1 150px}.base output{font-weight:700;font-variant-numeric:tabular-nums}

@@ -6,6 +6,7 @@ const raiz = path.join(__dirname, '..'), fotos = process.argv[2];
 const TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 let configTrocada = null;
 const srv = http.createServer((q, r) => {
+  if (q.url === '/moldura') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<iframe sandbox="allow-scripts allow-same-origin allow-popups" width="700" height="800" src="/"></iframe>'); }
   let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
   const f = path.join(raiz, p);
   if (p === '/config.js' && configTrocada) { r.writeHead(200, { 'content-type': TIPO['.js'] }); return r.end(configTrocada); }
@@ -102,6 +103,13 @@ const ok = (t) => console.log('ok  ', t);
   await p.fill('#licenca', codigo); await p.click('text=/^Liberar$/'); await p.waitForSelector('text=Pro até');
   await p.goto(`${U}#lista`); await p.locator('.tira').first().click(); await p.click('text=Mandar pro cliente'); await p.waitForSelector('dialog'); ok('limite grátis e código do Pro');
 
+  // dentro de moldura sem permissão de formulário
+  const M = await contexto(), mp = await M.newPage(); await mp.goto(`${U}moldura`); const m = mp.frames()[1];
+  await m.click('text=Usar este orçamento'); await m.click('text=Mandar pro cliente');
+  for (const [k, v] of Object.entries({ nome: 'Zé', fone: '11987654321', cidade: 'Recife', pixChave: 'a@b.co' })) await m.fill(`#${k}`, v);
+  await m.press('#pixChave', 'Enter'); await m.click('text=Mandar pro cliente');
+  assert.match(await m.getAttribute('dialog a.bt', 'href'), /tutuluznajar-code\.github\.io/); await m.click('dialog >> text=Ver como'); await m.waitForSelector('.faixa'); ok('funciona dentro de moldura');
+
   // vencido, offline e largura mínima
   const V = await contexto({ viewport: { width: 320, height: 640 } }), v = await V.newPage();
   await v.clock.setFixedTime(Date.now() + 40 * 864e5); await v.goto(link); await v.waitForSelector('text=valia até'); await foto(v, '14-vencido');
@@ -109,6 +117,6 @@ const ok = (t) => console.log('ok  ', t);
   const O = await contexto({ serviceWorkers: 'allow' }), o = await O.newPage(); await o.goto(U); await o.evaluate(() => navigator.serviceWorker.ready); await o.reload(); await O.setOffline(true);
   await o.goto(`${U}#lista`); await o.reload(); await o.waitForSelector('text=Comece pelo'); ok('abre sem internet');
 
-  assert.deepEqual(erros.filter((e) => !/ERR_INTERNET_DISCONNECTED/.test(e)), []); ok('nenhum erro no console');
+  assert.deepEqual(erros.filter((e) => !/ERR_INTERNET_DISCONNECTED|allow-scripts and allow-same-origin/.test(e)), []); ok('nenhum erro no console');
   await b.close(); srv.close();
 })().catch((e) => { console.error('FALHOU', e); process.exit(1); });
