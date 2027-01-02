@@ -8,17 +8,18 @@ try { par = JSON.parse(localStorage.getItem(CHAVE)); } catch { /* vazio */ }
 const guardar = (p) => { par = p; try { localStorage.setItem(CHAVE, JSON.stringify(p)); } catch { avisar('Não deu para salvar aqui. Copie a chave secreta agora.'); } pintar(); };
 function pintar() {
   $('estado').textContent = par ? 'Chave criada neste navegador.' : 'Você ainda não tem uma chave.';
-  for (const i of ['cp-pub', 'cp-priv', 'emitir']) $(i).disabled = !par;
+  $('pronta').hidden = !par; $('emitir').disabled = !par;
+  $('criar').textContent = par ? 'Criar outra chave' : 'Criar chave'; $('criar').classList.toggle('leve', !!par);
 }
 $('criar').onclick = async () => {
   if (par && !(await confirmar('Criar outra chave?', 'Os códigos já emitidos param de valer quando você trocar a chave em config.js.', 'Criar outra'))) return;
-  guardar(await novoPar()); avisar('Chave criada. Guarde a secreta em lugar seguro.');
+  guardar(await novoPar()); avisar('Chave criada. Agora copie as duas partes.');
 };
-$('cp-pub').onclick = () => copiar(par.publica, 'Chave pública copiada');
-$('cp-priv').onclick = () => copiar(JSON.stringify(par), 'Chave secreta copiada. Guarde bem.');
+$('cp-pub').onclick = () => copiar(`Chave pública do Topei: ${par.publica}`, 'Parte pública copiada. Essa pode mandar.');
+$('cp-priv').onclick = () => copiar(`CHAVE SECRETA DO TOPEI, não mande para ninguém: ${JSON.stringify(par)}`, 'Parte secreta copiada. Guarde e não mande para ninguém.');
 $('restaurar').onclick = async () => {
   try {
-    const p = JSON.parse($('volta').value);
+    const p = JSON.parse($('volta').value.match(/\{[^]*\}/)[0]);
     if (!(await conferir(p.publica, await emitir(p.privada, 'x', '2999-01-01'), 'x'))) throw 0;
     guardar({ publica: p.publica, privada: p.privada }); $('volta').value = ''; avisar('Chave restaurada');
   } catch { avisar('Esse texto não é uma chave do Topei.'); }
