@@ -97,7 +97,7 @@ const ok = (t) => console.log('ok  ', t);
   await d.fill('#fone', '11987654321'); await d.click('#emitir'); await d.waitForSelector('#codigo'); const codigo = await d.inputValue('#codigo'); await foto(d, '12-dono');
   await d.evaluate(() => { const x = localStorage['topei:dono']; delete localStorage['topei:dono']; window.guardada = `CHAVE SECRETA: ${x}`; }); await d.click('summary'); await d.fill('#volta', await d.evaluate(() => window.guardada)); await d.click('#restaurar');
   assert.equal(await d.evaluate(() => JSON.parse(localStorage['topei:dono']).publica), par.publica); ok('painel do dono cria e restaura a chave');
-  configTrocada = fs.readFileSync(`${raiz}/config.js`, 'utf8').replace("chavePublica: ''", `chavePublica: '${par.publica}'`).replace('gratisPorMes: 5', 'gratisPorMes: 2')
+  configTrocada = fs.readFileSync(`${raiz}/config.js`, 'utf8').replace(/chavePublica: '.*?'/, `chavePublica: '${par.publica}'`).replace('gratisPorMes: 5', 'gratisPorMes: 2')
     .replace(/dono: \{.*\}/, "dono: { nome: 'Dono', whatsapp: '11955554444', cidade: 'Recife', pixTipo: 'email', pixChave: 'a@b.co' }");
   await p.goto(`${U}#lista`); await p.reload(); await p.locator('.tira').first().click(); await p.click('text=Duplicar'); await p.waitForSelector('.barra'); await p.click('text=Mandar pro cliente');
   await p.waitForSelector('#licenca'); assert.match(await p.textContent('main'), /19,90/); await foto(p, '13-pro');
