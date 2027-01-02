@@ -111,3 +111,4 @@ dialog{border:0;padding:22px;max-width:min(460px,calc(100vw - 24px));width:100%;
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.topo,.faixa,.painel,.lado,.pe,#aviso{display:none!important}body{background:#fff}}
 .bt:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
+h3{font-size:20px;margin:26px 0 4px}
