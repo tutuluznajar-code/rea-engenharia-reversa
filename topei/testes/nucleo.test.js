@@ -5,7 +5,7 @@ import { somar } from '../js/conta.js';
 import { lerPedido, numerosPorExtenso } from '../js/leitor.js';
 import { crc16, pixCopiaCola, normalizarChave, cpfValido, cnpjValido } from '../js/pix.js';
 import * as L from '../js/link.js';
-import { novoPar, emitir, conferir } from '../js/licenca.js';
+import { novoPar, emitir, conferir, paraLink, acharLicenca, foneDaLicenca } from '../js/licenca.js';
 
 const itens = (t) => lerPedido(t).itens.map((i) => [i.d, i.q, i.u, i.p, i.o]);
 
@@ -79,7 +79,7 @@ test('pix', () => {
     '00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-426655440000520400005303986540510.055802BR5913Fulano de Tal6008Brasilia62070503ab16304');
   assert.ok(cpfValido('529.982.247-25')); assert.ok(!cpfValido('52998224724')); assert.ok(!cpfValido('11111111111'));
   assert.ok(cnpjValido('11.222.333/0001-81')); assert.ok(cnpjValido('12.ABC.345/01DE-35')); assert.ok(!cnpjValido('12ABC34501DE36'));
-  assert.equal(normalizarChave('celular', '(11) 98765-4321'), '+5511987654321'); assert.equal(normalizarChave('celular', '123'), null);
+  assert.equal(normalizarChave('celular', '(11) 98765-4321'), '+5511987654321'); assert.equal(normalizarChave('celular', '123'), null); assert.equal(normalizarChave('celular', '52998224724'), null);
   assert.throws(() => pixCopiaCola({ tipo: 'cpf', chave: '1', centavos: 1 }));
 });
 
@@ -100,6 +100,7 @@ test('licença assinada', async () => {
   const k = await novoPar(), outro = await novoPar();
   const l = await emitir(k.privada, '11987654321', '2027-02-02');
   assert.equal(await conferir(k.publica, l, '11987654321'), '2027-02-02');
+  assert.equal(acharLicenca(`Toque: https://x.y/#l-${paraLink(l)}`), l); assert.equal(acharLicenca(` ${l} `), l); assert.equal(foneDaLicenca(l), '11987654321');
   assert.equal(await conferir(k.publica, l, '11900000000'), null);
   assert.equal(await conferir(outro.publica, l, '11987654321'), null);
   assert.equal(await conferir(k.publica, 'lixo', '11987654321'), null);

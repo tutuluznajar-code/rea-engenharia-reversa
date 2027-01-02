@@ -8,13 +8,15 @@ O site é servido pelo branch `gh-pages`, que também guarda o site da Ogando na
 
 Endereço: https://tutuluznajar-code.github.io/rea-engenharia-reversa/topei/. Se mudar de domínio, troque `endereco` em `config.js`.
 
-## Começar a cobrar
+## Cobrança
 
-Enquanto `chavePublica` estiver vazia em `config.js`, tudo é grátis e sem limite.
+Ligada em `config.js`: preço, envios grátis, Pix do dono e chave pública. A parte secreta da chave fica só com o dono e nunca entra no repositório.
 
-1. Abra `dono.html` no seu navegador, crie a chave e guarde a secreta fora do repositório.
-2. Em `config.js`, cole a pública em `chavePublica` e preencha `dono` com nome, WhatsApp, cidade e chave Pix. Esse arquivo é público: prefira uma chave Pix aleatória.
-3. O assinante paga, manda o comprovante, e você emite o código em `dono.html` com o WhatsApp dele.
+1. O assinante paga pelo app e toca em "Enviar comprovante". A mensagem traz um link para `dono.html` com o número preenchido.
+2. O dono confere o dinheiro no banco, toca em "O dinheiro caiu, liberar" e manda a liberação.
+3. O assinante toca no link que recebeu e o Pro liga.
+
+A lista de assinantes fica só no navegador do dono.
 
 ## O que ele não faz
 

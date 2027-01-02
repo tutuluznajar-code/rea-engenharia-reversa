@@ -3,17 +3,21 @@
 <body class="papel"><header class="topo"><a class="marca" href="index.html">Topei</a></header>
 <main>
 <h1>Painel do dono</h1>
-<p>Aqui você cria a chave que libera o Pro e emite o código de cada assinante. Nada sai deste navegador.</p>
-<section><h2>Sua chave</h2>
-<p>A chave funciona como um carimbo: só com ela dá para liberar o Pro de um assinante. Ela tem duas partes, uma que você mostra e uma que você esconde.</p>
-<p id="estado"></p>
-<button class="bt" id="criar" type="button">Criar chave</button>
+<section id="assina" class="ditar" hidden>
+<div class="campo"><label for="fone">WhatsApp de quem pagou</label><input type="text" id="fone" inputmode="tel" placeholder="13 99999-9999"></div>
+<div class="campo"><label for="meses">Quanto pagou</label><select id="meses"><option value="1">1 mês</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select></div>
+<button class="bt" id="emitir" type="button">O dinheiro caiu, liberar</button>
+<p class="miudo">Confira no app do banco antes. Comprovante pode ser falso.</p>
+<div id="saida" hidden><p id="ate"></p><a class="bt" id="mandar" target="_blank" rel="noopener">Mandar a liberação no WhatsApp</a><p class="miudo">A pessoa toca no link que recebe e pronto.</p></div>
+</section>
+<section id="gente" hidden><h2>Assinantes</h2><ul class="lista" id="lista"></ul></section>
+<section id="sem"><h2>Falta a sua chave neste navegador</h2><p>Só quem tem a chave consegue liberar assinantes. Abra este painel no navegador em que você criou a sua, ou cole aqui a parte secreta que você guardou.</p></section>
+<details class="combinados" id="chave"><summary><span class="desc">Minha chave<small id="estado"></small></span></summary>
 <div id="pronta" hidden>
-<h3>Parte secreta: guarde só para você</h3><p>Cole num lugar só seu. Quem tiver esta parte libera o Pro de graça, e sem ela você não renova ninguém.</p><button class="bt leve" id="cp-priv" type="button">Copiar parte secreta</button>
-<h3>Parte pública: pode mandar</h3><p>É esta que vai na configuração do app.</p><button class="bt" id="cp-pub" type="button">Copiar parte pública</button>
-</div>
-<details><summary>Restaurar uma chave guardada</summary><div class="campo"><label for="volta">Texto da parte secreta</label><textarea id="volta" rows="3"></textarea></div><button class="bt leve" id="restaurar" type="button">Restaurar</button></details></section>
-<section><h2>Emitir código</h2><div class="par"><div class="campo"><label for="fone">WhatsApp do assinante</label><input type="text" id="fone" inputmode="tel"></div><div class="campo"><label for="meses">Meses pagos</label><input type="text" id="meses" inputmode="numeric" value="1"></div></div>
-<button class="bt" id="emitir" type="button">Emitir código</button><div class="campo" id="saida" hidden><p id="ate"></p><label for="codigo">Código</label><textarea id="codigo" rows="4" readonly></textarea><div class="botoes"><button class="bt leve" id="cp-cod" type="button">Copiar código</button></div></div></section>
+<h3>Parte secreta</h3><p>Guarde num lugar só seu. Quem tiver esta parte libera o Pro de graça, e sem ela você não renova ninguém.</p><button class="bt leve" id="cp-priv" type="button">Copiar parte secreta</button>
+<h3>Parte pública</h3><p>Já está na configuração do app. Só precisa dela se trocar de chave.</p><button class="bt leve" id="cp-pub" type="button">Copiar parte pública</button></div>
+<h3>Restaurar</h3><div class="campo"><label for="volta">Cole a parte secreta que você guardou</label><textarea id="volta" rows="3"></textarea></div><button class="bt leve" id="restaurar" type="button">Restaurar</button>
+<h3>Trocar</h3><p>Uma chave nova cancela todas as liberações antigas e precisa ser configurada no app.</p><button class="bt leve perigo" id="criar" type="button">Criar chave nova</button>
+</details>
 </main><div id="tela" hidden></div><div id="aviso" role="status" aria-live="polite"></div>
 <script type="module" src="js/dono.js"></script></body></html>

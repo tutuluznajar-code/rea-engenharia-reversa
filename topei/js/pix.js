@@ -25,7 +25,8 @@ export function cnpjValido(v) {
 export function foneBr(v) {
   let d = digitos(v);
   if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
-  return /^[1-9]{2}(9\d{8}|[2-5]\d{7})$/.test(d) ? d : null;
+  // só DDD que existe
+  return /^(1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])(9\d{8}|[2-5]\d{7})$/.test(d) ? d : null;
 }
 
 // Devolve a chave no formato do banco, ou null se estiver errada.

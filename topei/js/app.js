@@ -7,7 +7,7 @@ import { somar, linha } from './conta.js';
 import { folha, blocoPix } from './folha.js';
 import { normalizarChave, foneBr, cpfValido, cnpjValido } from './pix.js';
 import { linkOrcamento, abrirAceite, linkCobranca, resumo, zap } from './link.js';
-import { conferir } from './licenca.js';
+import { conferir, acharLicenca, doLink, foneDaLicenca } from './licenca.js';
 import { config } from '../config.js';
 
 const DIA = 864e5;
@@ -134,8 +134,8 @@ export function ver(id) {
   }[o.status];
   const acoes = {
     enviado: () => [h('a.bt', { href: lembrete(o), ...fora, onclick: () => { o.lembradoEm = Date.now(); guardar(); } }, 'Chamar no WhatsApp'),
-      bt('Copiar link', () => copiar(`${base()}#o-${o.link}`, 'Link copiado'), '.leve'), h('a.bt.leve', { href: `#ver-${id}` }, 'Ver como o cliente vê'),
-      bt('Ele topou por fora', () => marcarNaMao(o), '.leve'), bt('Mudar o orçamento', async () => { if (await confirmar('Mudar o orçamento?', 'O link que o cliente já tem deixa de valer. Você vai mandar um novo.', 'Mudar')) { o.status = 'rascunho'; o.link = ''; guardar(); ir(`e-${id}`); } }, '.leve'),
+      bt('O cliente já topou', () => marcarNaMao(o), '.leve'), h('a.bt.leve', { href: `#ver-${id}` }, 'Ver como o cliente vê'),
+      bt('Copiar link', () => copiar(`${base()}#o-${o.link}`, 'Link copiado'), '.leve'), bt('Mudar o orçamento', async () => { if (await confirmar('Mudar o orçamento?', 'O link que o cliente já tem deixa de valer. Você vai mandar um novo.', 'Mudar')) { o.status = 'rascunho'; o.link = ''; guardar(); ir(`e-${id}`); } }, '.leve'),
       bt('Não fechou', mudar('perdido', 'Marcado como não fechado'), '.leve')],
     topou: () => [c.sinal ? bt('O sinal caiu', mudar('sinal', 'Sinal registrado')) : bt('Recebi tudo', mudar('pago', 'Serviço pago')),
       c.sinal > 0 && h('a.bt.leve', { href: cobrar(c.sinal, 'Sinal'), ...fora }, 'Cobrar o sinal'), c.sinal > 0 && bt('Recebi tudo de uma vez', mudar('pago', 'Serviço pago'), '.leve'), bt('Cliente desistiu', mudar('perdido', 'Marcado como não fechado'), '.leve')],
@@ -143,9 +143,11 @@ export function ver(id) {
     pago: () => [h('a.bt', { href: recibo(), ...fora }, 'Mandar recibo'), bt('Desfazer pagamento', mudar(c.sinal ? 'sinal' : 'topou', 'Desfeito'), '.leve')],
     perdido: () => [bt('Reabrir', mudar(o.aceite ? 'topou' : 'enviado', 'Reaberto'), '.leve')],
   }[o.status]();
+  const visiveis = acoes.filter(Boolean), quantas = o.status === 'enviado' || o.status === 'topou' || o.status === 'sinal' ? 2 : 1;
+  const principais = visiveis.slice(0, quantas), outras = visiveis.slice(quantas);
   moldura('lista', h('div.dupla', null,
     folha(o, { extras: extrasDe(o), perfil, via: VIA[o.status], rotuloVia: NOMES[o.status] }),
-    h('section.painel', null, h('h1', null, textos[0]), h('p', null, textos[1]), h('div.botoes.pilha', null, acoes, bt('Duplicar', () => duplicar(o), '.leve'), bt('Apagar', () => apagar(o), '.leve.perigo')))));
+    h('section.painel', null, h('h1', null, textos[0]), h('p', null, textos[1]), h('div.botoes.pilha', null, principais, h('details.mais', null, h('summary', null, 'Mais opções'), h('div.botoes.pilha', null, outras, bt('Duplicar', () => duplicar(o), '.leve'), bt('Apagar', () => apagar(o), '.leve.perigo')))))));
 }
 const hojeDia = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const semOrcamento = () => moldura('', h('section.comeco', null, h('h1', null, 'Orçamento não encontrado'), h('p', null, 'Ele pode ter sido apagado ou criado em outro navegador.'), h('a.bt', { href: '#lista' }, 'Ver orçamentos')));
@@ -183,10 +185,12 @@ export function editar(id) {
   const o = achar(id);
   if (!o) return semOrcamento();
   if (o.status !== 'rascunho') return history.replaceState(null, '', `#v-${id}`), ver(id);
-  const resumoEl = h('div.conta', { 'aria-live': 'polite' }), itensEl = h('div.editaveis');
+  const resumoEl = h('div.conta', { 'aria-live': 'polite' }), itensEl = h('div.editaveis'), combinados = h('small');
   const conta = () => {
     const c = somar(o), cheio = somar(o, o.itens.map((_, n) => n));
     resumoEl.replaceChildren(h('span', null, 'Total'), h('b', null, reais(c.total)), h('small', null, [c.sinal > 0 && `sinal de ${reais(c.sinal)}`, cheio.total > c.total && `até ${reais(cheio.total)} com os opcionais`].filter(Boolean).join(', ')));
+    const r = (x) => (x.t === 'v' ? reais(x.n) : `${x.n}%`);
+    combinados.textContent = [o.sinal?.n ? `sinal de ${r(o.sinal)}` : 'sem sinal', o.desconto?.n && `desconto de ${r(o.desconto)}`, o.prazo && `prazo ${o.prazo}`, o.garantia && `garantia ${o.garantia}`, `vale ${contar(o.validade, 'dia', 'dias')}`].filter(Boolean).join(', ');
     o.mudouEm = Date.now(); guardar();
   };
   const campo = (idc, rotulo, props, aoDigitar) => h('div.campo', null, h('label', { for: idc }, rotulo), h('input', { id: idc, type: 'text', autocomplete: 'off', ...props, oninput: (e) => { aoDigitar(e.target.value, e.target); conta(); } }));
@@ -194,17 +198,21 @@ export function editar(id) {
   const numero = (ler, usar) => (v, el) => { const n = ler(v); const vazio = !v.trim(); el.setAttribute('aria-invalid', String(!vazio && n == null)); usar(n); };
 
   const desenharItens = () => itensEl.replaceChildren(...o.itens.map((i, n) => {
-    const sub = h('output', null, reais(linha(i)));
-    const mexeu = () => { sub.textContent = reais(linha(i)); };
-    return h('fieldset', null, h('legend.fora', null, `Item ${n + 1}`),
-      campo(`d${n}`, 'Serviço', { value: i.d, maxlength: 120, class: 'grande' }, (v) => { i.d = v; }),
+    const sub = h('b'), titulo = h('span.desc');
+    const mexeu = () => {
+      titulo.replaceChildren(i.d || 'Novo item', h('small', null, i.q !== 1 || i.u !== 'un' ? `${qtdTexto(i.q)} ${i.u}` : '', i.o ? ' (o cliente escolhe)' : ''));
+      sub.textContent = i.p ? reais(linha(i)) : 'Falta o preço';
+    };
+    mexeu();
+    return h('details.item', { open: !i.p || !i.d.trim() }, h('summary', null, titulo, sub, h('span.mudar', { 'aria-hidden': 'true' }, 'Mudar')),
+      campo(`d${n}`, 'Serviço', { value: i.d, maxlength: 120 }, (v) => { i.d = v; mexeu(); }),
       h('div.trio', null,
         campo(`q${n}`, 'Quantidade', { value: qtdTexto(i.q), inputmode: 'decimal' }, numero(lerQtd, (x) => { i.q = x ?? 1; mexeu(); })),
-        h('div.campo', null, h('label', { for: `u${n}` }, 'Medida'), h('select', { id: `u${n}`, onchange: (e) => { i.u = e.target.value; conta(); } }, [...new Set(['un', 'm²', 'm', 'h', 'diária', i.u])].map((u) => h('option', { value: u, selected: u === i.u }, u)))),
+        h('div.campo', null, h('label', { for: `u${n}` }, 'Medida'), h('select', { id: `u${n}`, onchange: (e) => { i.u = e.target.value; mexeu(); conta(); } }, [...new Set(['un', 'm²', 'm', 'h', 'diária', i.u])].map((u) => h('option', { value: u, selected: u === i.u }, u)))),
         campo(`p${n}`, 'Preço de cada', { value: semCifra(i.p), inputmode: 'decimal', placeholder: '0,00', 'aria-invalid': i.p == null ? 'true' : null }, numero(lerDinheiro, (x) => { i.p = x; mexeu(); }))),
       h('div.base', null,
-        h('label.linha', null, h('input', { type: 'checkbox', id: `o${n}`, checked: i.o, onchange: (e) => { i.o = e.target.checked; conta(); } }), 'Cliente escolhe se quer'),
-        sub, h('button.tirar', { type: 'button', 'aria-label': `Tirar ${i.d || 'item'}`, onclick: () => { o.itens.splice(n, 1); desenharItens(); conta(); } }, 'Tirar')));
+        h('label.linha', null, h('input', { type: 'checkbox', id: `o${n}`, checked: i.o, onchange: (e) => { i.o = e.target.checked; mexeu(); conta(); } }), 'Cliente escolhe se quer'),
+        h('button.tirar', { type: 'button', 'aria-label': `Tirar ${i.d || 'item'}`, onclick: () => { o.itens.splice(n, 1); desenharItens(); conta(); } }, 'Tirar')));
   }));
 
   const fala = h('textarea', { id: 'fala', rows: 4, maxlength: 4000, value: o.fala, placeholder: 'Pra dona Marta trocar 3 tomadas 45 cada, instalar chuveiro 120, opcional: trocar disjuntor 90. Prazo 1 dia, sinal 50%, garantia 90 dias', oninput: (e) => { o.fala = e.target.value; guardar(); } });
@@ -225,25 +233,27 @@ export function editar(id) {
       } }),
       h('select', { id: `${k}-t`, 'aria-label': `${rotulo} em`, onchange: (e) => { o[k] = { t: e.target.value, n: 0 }; conta(); const i = document.getElementById(k); i.value = ''; i.focus(); } }, h('option', { value: 'p', selected: !ehV }, '%'), h('option', { value: 'v', selected: ehV }, 'R$'))));
   };
+  const ditar = h('section.ditar', null, h('label', { for: 'fala' }, 'O que você vai fazer e por quanto?'), fala,
+    h('div.botoes', null, h('button.bt', { type: 'button', onclick: ler }, 'Montar orçamento'), botaoVoz(fala)),
+    h('p.miudo', null, 'Escreva como no WhatsApp e separe com vírgula.'),
+    !o.itens.length && h('button.solto', { type: 'button', onclick: () => { o.itens.push({ d: '', q: 1, u: 'un', p: null, o: false }); guardar(); editar(id); document.getElementById('d0').focus(); } }, 'Prefiro preencher item por item'));
   desenharItens(); conta();
 
   moldura('lista',
     h('div.titulo', null, h('h1', null, `Orçamento nº ${o.n}`), h('button.tirar', { type: 'button', onclick: () => apagar(o) }, 'Apagar')),
-    h('section.ditar', null, h('label', { for: 'fala' }, 'Conte o serviço como você falaria'), fala,
-      h('div.botoes', null, h('button.bt', { type: 'button', onclick: ler }, 'Montar orçamento'), botaoVoz(fala)),
-      h('p.miudo', null, 'Separe os itens com vírgula ou em linhas. Diga "opcional" antes do que o cliente pode escolher.')),
-    h('section', null, h('h2', null, 'Cliente'), h('div.par', null,
+    o.itens.length ? h('details.refazer', null, h('summary', null, 'Escrever de novo'), ditar) : ditar,
+    o.itens.length > 0 && [h('section', null, h('h2', null, 'Cliente'), h('div.par', null,
       campo('cliente', 'Nome', { value: o.cliente, maxlength: 60 }, (v) => { o.cliente = v; }),
       campo('fone', 'WhatsApp (se tiver)', { value: o.fone, inputmode: 'tel', maxlength: 20 }, (v, el) => { const f = foneBr(v); el.setAttribute('aria-invalid', String(!!v.trim() && !f)); o.fone = f || ''; }))),
     h('section', null, h('h2', null, 'Itens'), itensEl, h('button.bt.leve', { type: 'button', onclick: () => {
       if (o.itens.length >= 40) return avisar('O limite é de 40 itens por orçamento.');
       o.itens.push({ d: '', q: 1, u: 'un', p: null, o: false }); desenharItens(); conta(); document.getElementById(`d${o.itens.length - 1}`).focus();
     } }, 'Adicionar item')),
-    h('section', null, h('h2', null, 'Combinados'), h('div.par', null, regra('sinal', 'Sinal'), regra('desconto', 'Desconto'),
+    h('details.combinados', null, h('summary', null, h('span.desc', null, 'Sinal, prazo e garantia', combinados), h('span.mudar', { 'aria-hidden': 'true' }, 'Mudar')), h('div.par', null, regra('sinal', 'Sinal'), regra('desconto', 'Desconto'),
       campo('prazo', 'Prazo', { value: o.prazo, maxlength: 60, placeholder: '3 dias' }, (v) => { o.prazo = v; }), campo('garantia', 'Garantia', { value: o.garantia, maxlength: 60, placeholder: '90 dias' }, (v) => { o.garantia = v; }),
       campo('validade', 'Vale por quantos dias', { value: String(o.validade), inputmode: 'numeric' }, (v, el) => { const n = Number(v); const ok = Number.isInteger(n) && n >= 1 && n <= 365; el.setAttribute('aria-invalid', String(!ok)); o.validade = ok ? n : 7; })),
     h('div.campo', null, h('label', { for: 'obs' }, 'Observações'), h('textarea', { id: 'obs', rows: 2, maxlength: 400, value: o.obs, oninput: (e) => { o.obs = e.target.value; guardar(); } }))),
-    h('div.barra', null, resumoEl, h('button.bt', { type: 'button', onclick: () => enviar(o) }, 'Mandar pro cliente')));
+    h('div.barra', null, resumoEl, h('button.bt', { type: 'button', onclick: () => enviar(o) }, 'Mandar pro cliente'))]);
 }
 
 function botaoVoz(alvo) {
@@ -262,7 +272,7 @@ function botaoVoz(alvo) {
 }
 
 async function enviar(o) {
-  const focar = (idc, t) => { avisar(t); document.getElementById(idc)?.focus(); };
+  const focar = (idc, t) => { avisar(t); const el = document.getElementById(idc); const d = el?.closest('details'); if (d) d.open = true; el?.focus(); };
   if (!o.cliente.trim()) return focar('cliente', 'Coloque o nome do cliente.');
   if (!o.itens.length) return focar('fala', 'Adicione pelo menos um item.');
   const ruim = document.querySelector('main [aria-invalid=true]');
@@ -294,14 +304,18 @@ export async function perfil() {
   const p = dados().perfil, volta = voltarPara, erros = {};
   const ok = {
     nome: (v) => (v.trim() ? '' : 'Escreva o nome que o cliente conhece.'), fone: (v) => (foneBr(v) ? '' : 'Use o DDD e o número, como 11 98765-4321.'),
-    cidade: (v) => (v.trim() ? '' : 'O Pix exige a cidade.'), pixChave: (v) => (normalizarChave(el.pixTipo.value, v) ? '' : 'Essa chave não bate com o tipo escolhido. Confira os números.'),
+    cidade: (v) => (v.trim() ? '' : 'O Pix exige a cidade.'), pixChave: (v) => (normalizarChave(el.pixTipo.value, v) ? '' : 'Essa chave Pix não parece certa. Confira no app do banco.'),
   };
   const el = {};
+  let tipoEl;
+  const dica = h('p.miudo', { 'aria-live': 'polite' });
   const campo = (k, rotulo, props) => h('div.campo', null, h('label', { for: k }, rotulo), el[k] = h('input', { id: k, type: 'text', value: p[k], 'aria-describedby': `${k}-e`, ...props, oninput: () => { erros[k].textContent = ''; el[k].removeAttribute('aria-invalid'); if (k === 'pixChave') adivinhar(); } }), erros[k] = h('p.erro', { id: `${k}-e` }));
   const adivinhar = () => {
-    const v = el.pixChave.value.trim();
-    const t = /@/.test(v) ? 'email' : /^[0-9a-f]{8}-/i.test(v) ? 'aleatoria' : cnpjValido(v) ? 'cnpj' : v.startsWith('+') ? 'celular' : cpfValido(v) ? 'cpf' : '';
+    const v = el.pixChave.value.trim(), comoCpf = /^\d{3}\.\d{3}\.\d{3}-?\d{2}$/.test(v), fone = !comoCpf && !!normalizarChave('celular', v), cpf = !comoCpf && cpfValido(v);
+    tipoEl.hidden = !(fone && cpf && !v.startsWith('+'));
+    const t = /@/.test(v) ? 'email' : /^[0-9a-f]{8}-/i.test(v) ? 'aleatoria' : cnpjValido(v) ? 'cnpj' : v.startsWith('+') ? 'celular' : cpfValido(v) ? 'cpf' : comoCpf ? 'cpf' : fone ? 'celular' : '';
     if (t) el.pixTipo.value = t;
+    dica.textContent = tipoEl.hidden && normalizarChave(el.pixTipo.value, v) ? `Entendi como ${{ cpf: 'CPF', cnpj: 'CNPJ', celular: 'celular', email: 'e-mail', aleatoria: 'chave aleatória' }[el.pixTipo.value]}.` : '';
   };
   const tipos = { cpf: 'CPF', cnpj: 'CNPJ', celular: 'Celular', email: 'E-mail', aleatoria: 'Aleatória' };
   // Sem submit de verdade: molduras como a do claude.ai podem bloquear formulários
@@ -313,9 +327,9 @@ export async function perfil() {
     p.fone = foneBr(p.fone); guardar(); avisar('Dados salvos'); voltarPara = ''; if (volta) ir(volta);
   };
   const form = h('div', { onkeydown: (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') salvarPerfil(); } },
-  h('div.par', null, campo('nome', 'Nome no orçamento', { maxlength: 60, autocomplete: 'name' }), campo('oficio', 'O que você faz', { maxlength: 60, placeholder: 'Eletricista' }), campo('fone', 'Seu WhatsApp', { inputmode: 'tel', autocomplete: 'tel' }), campo('cidade', 'Cidade', { maxlength: 40 }),
-    h('div.campo', null, h('label', { for: 'pixTipo' }, 'Tipo da chave Pix'), el.pixTipo = h('select', { id: 'pixTipo' }, Object.entries(tipos).map(([v, t]) => h('option', { value: v, selected: v === p.pixTipo }, t)))),
-    campo('pixChave', 'Chave Pix', { maxlength: 80, autocapitalize: 'off', spellcheck: 'false' })),
+  h('div.par', null, campo('nome', 'Nome no orçamento', { maxlength: 60, autocomplete: 'name' }), campo('oficio', 'O que você faz (se quiser)', { maxlength: 60, placeholder: 'Eletricista' }), campo('fone', 'Seu WhatsApp', { inputmode: 'tel', autocomplete: 'tel' }), campo('cidade', 'Cidade', { maxlength: 40 }),
+    campo('pixChave', 'Sua chave Pix', { maxlength: 80, autocapitalize: 'off', spellcheck: 'false', placeholder: 'CPF, celular, e-mail ou aleatória' }),
+    dica, tipoEl = h('div.campo', { hidden: true }, h('label', { for: 'pixTipo' }, 'Essa chave é CPF ou celular?'), el.pixTipo = h('select', { id: 'pixTipo' }, Object.entries(tipos).map(([v, t]) => h('option', { value: v, selected: v === p.pixTipo }, t))))),
   h('button.bt', { type: 'button', onclick: salvarPerfil }, volta ? 'Salvar e continuar' : 'Salvar'),
   h('p.miudo', null, 'Seu cliente vê esses dados no link. Use a chave Pix que você já passa para clientes.'));
 
@@ -328,7 +342,7 @@ export async function perfil() {
   const s = await pode();
   moldura('dados', h('div.titulo', null, h('h1', null, 'Meus dados')), h('section', null, form),
     config.chavePublica && h('section', null, h('h2', null, 'Plano'), h('p', null, s.livre ? `Pro até ${dia(s.ate)}.` : `Grátis: ${s.usados} de ${config.gratisPorMes} envios usados neste mês.`), h('a.bt.leve', { href: '#pro' }, s.livre ? 'Renovar' : 'Conhecer o Pro')),
-    h('section', null, h('h2', null, 'Backup'), h('p', null, 'Seus orçamentos ficam só neste navegador. Se trocar de celular ou limpar o navegador, eles somem. Guarde uma cópia de vez em quando.'),
+    h('details.combinados', null, h('summary', null, h('span.desc', null, 'Backup', h('small', null, 'Para não perder nada ao trocar de celular'))), h('p', null, 'Seus orçamentos ficam só neste navegador. Se trocar de celular ou limpar o navegador, eles somem. Guarde uma cópia de vez em quando.'),
       h('div.botoes', null,
         !naMoldura && h('button.bt.leve', { type: 'button', onclick: () => { const u = URL.createObjectURL(new Blob([JSON.stringify(dados())], { type: 'application/json' })); h('a', { href: u, download: `topei-${hojeIso()}.json` }).click(); setTimeout(() => URL.revokeObjectURL(u), 1000); } }, 'Baixar backup'),
         h('button.bt.leve', { type: 'button', onclick: () => copiar(JSON.stringify(dados()), 'Backup copiado. Cole em uma conversa com você mesmo.') }, 'Copiar backup')),
@@ -337,6 +351,23 @@ export async function perfil() {
 }
 
 /* Pro */
+// Devolve o texto do erro, ou nada se deu certo
+async function usarLicenca(l) {
+  const p = dados().perfil, meu = foneBr(p.fone), dela = foneDaLicenca(l);
+  const ate = await conferir(config.chavePublica, l, dela);
+  if (!ate) return 'Essa liberação não é válida. Peça para mandarem de novo.';
+  if (ate < hojeIso()) return 'Essa liberação já venceu.';
+  if (meu && meu !== dela) return `Essa liberação é para o WhatsApp ${dela}, e nos seus dados está ${meu}.`;
+  if (!meu) p.fone = dela;
+  dados().licenca = l; guardar();
+  return '';
+}
+export async function liberar(pacote) {
+  const erro = await usarLicenca(doLink(pacote));
+  if (!erro) history.replaceState(null, '', '#lista');
+  const s = await pode();
+  moldura('', h('section.comeco', null, h('h1', null, erro ? 'Não deu para liberar' : 'Pro liberado'), h('p', null, erro || `Orçamentos sem limite até ${dia(s.ate)}.`), h('a.bt', { href: erro ? '#dados' : '#lista', onclick: () => { if (!erro) lista(); } }, erro ? 'Ver meus dados' : 'Ir para os orçamentos')));
+}
 export async function pro() {
   if (!config.chavePublica) return ir('lista');
   const s = await pode(), fone = foneBr(dados().perfil.fone), d = config.dono;
@@ -346,12 +377,11 @@ export async function pro() {
     h('p', null, `Orçamentos sem limite por ${reais(config.precoMensal)} ao mês. No grátis, são ${config.gratisPorMes} envios por mês. Não há renovação automática.`),
     !s.livre && s.usados >= config.gratisPorMes && h('p.recado', null, `Você já mandou ${contar(s.usados, 'orçamento', 'orçamentos')} este mês. Seu rascunho está salvo.`),
     podePix && h('div.dupla', null, blocoPix({ perfil: d, centavos: config.precoMensal, id: 'TOPEIPRO', titulo: 'Pague um mês' }),
-      h('section.painel', null, h('h2', null, 'Depois de pagar'), h('p', null, 'Mande o comprovante. Você recebe um código para colar aqui embaixo.'),
-        fone ? h('a.bt', { href: zap(foneBr(d.whatsapp), `Oi! Paguei o Topei Pro. Meu WhatsApp no app é ${fone}. Segue o comprovante.`), ...fora }, 'Enviar comprovante') : h('a.bt', { href: '#dados' }, 'Preencha seu WhatsApp antes'))),
-    h('section', null, h('div.campo', null, h('label', { for: 'licenca' }, 'Código do Pro'), campo), h('button.bt.leve', { type: 'button', onclick: async () => {
-      const ate = await conferir(config.chavePublica, campo.value, fone);
-      if (!ate) return avisar('Código inválido para o WhatsApp dos seus dados.');
-      if (ate < hojeIso()) return avisar('Este código já venceu.');
-      dados().licenca = campo.value.trim(); guardar(); avisar('Pro liberado'); pro();
+      h('section.painel', null, h('h2', null, 'Depois de pagar'), h('p', null, 'Mande o comprovante. Você recebe um link de volta: é só tocar nele.'),
+        fone ? h('a.bt', { href: zap(foneBr(d.whatsapp), `Oi! Paguei o Topei Pro. Meu WhatsApp no app é ${fone}. Segue o comprovante.\n\nPara liberar: ${base()}dono.html#${fone}`), ...fora }, 'Enviar comprovante') : h('a.bt', { href: '#dados' }, 'Preencha seu WhatsApp antes'))),
+    h('details.colar', null, h('summary', null, 'O link de liberação abriu em outro navegador?'), h('div.campo', null, h('label', { for: 'licenca' }, 'Cole aqui a mensagem que você recebeu'), campo), h('button.bt.leve', { type: 'button', onclick: async () => {
+      const erro = await usarLicenca(acharLicenca(campo.value));
+      if (erro) return avisar(erro);
+      avisar('Pro liberado'); pro();
     } }, 'Liberar')));
 }

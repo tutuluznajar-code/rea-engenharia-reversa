@@ -112,3 +112,9 @@ dialog{border:0;padding:22px;max-width:min(460px,calc(100vw - 24px));width:100%;
 @media print{.topo,.faixa,.painel,.lado,.pe,#aviso{display:none!important}body{background:#fff}}
 .bt:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 h3{font-size:20px;margin:26px 0 4px}
+details.item,details.combinados{background:#fff;margin-bottom:8px}details.item>:not(summary),details.combinados>:not(summary){margin-left:16px;margin-right:16px}details[open].item,details[open].combinados{padding-bottom:16px}
+.item summary,.combinados summary{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:60px;list-style:none}.item summary::-webkit-details-marker,.combinados summary::-webkit-details-marker{display:none}
+.item summary b{white-space:nowrap;font-variant-numeric:tabular-nums}.mudar{font-weight:500;font-size:15px;text-decoration:underline;text-underline-offset:3px}details[open]>summary .mudar{visibility:hidden}
+.desc small:empty{display:none}.combinados{margin-bottom:34px!important}.combinados .desc small{font-weight:400}
+.solto{border:0;background:none;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;margin-top:8px}
+.refazer{margin-bottom:22px}.mais .botoes{margin-top:0}.mais summary{text-align:center}.ditar select,.ditar .campo input{background:#fff}#saida{margin-top:8px}#ate{font-weight:700}#lista .tira{align-items:center}
