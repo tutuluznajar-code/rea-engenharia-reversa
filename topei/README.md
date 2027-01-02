@@ -4,7 +4,9 @@ Orçamento para prestador de serviço. A pessoa escreve ou dita o serviço como 
 
 ## Colocar no ar
 
-O workflow de Pages deste repositório publica a branch `main`. Depois do merge, o endereço é `https://tutuluznajar-code.github.io/rea-engenharia-reversa/topei/`. Se mudar de domínio, troque `endereco` em `config.js`.
+O site é servido pelo branch `gh-pages`, que também guarda o site da Ogando na raiz. O Topei fica na pasta `topei/` desse branch, sem `testes/`, `package.json` e `README.md`. Para atualizar, copie os arquivos para lá e não mexa no resto.
+
+Endereço: https://tutuluznajar-code.github.io/rea-engenharia-reversa/topei/. Se mudar de domínio, troque `endereco` em `config.js`.
 
 ## Começar a cobrar
 
