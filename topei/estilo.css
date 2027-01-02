@@ -110,3 +110,4 @@ dialog{border:0;border-radius:22px;padding:24px;max-width:min(440px,calc(100vw -
 .folha{padding:36px 18px 20px}.numeros{gap:8px}.via{padding:10px}.passos>div,.duvidas{padding-block:44px}.barra .bt{padding:10px 20px;min-height:50px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.topo,.faixa,.painel,.lado,.pe,#aviso{display:none!important}body{background:#fff}}
+.esperando{text-align:center;font-weight:600;margin:16px auto 0}

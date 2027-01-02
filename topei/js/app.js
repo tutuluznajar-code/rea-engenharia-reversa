@@ -32,10 +32,29 @@ function moldura(onde, ...conteudo) {
 
 /* Licença */
 const mes = () => hojeIso().slice(0, 7);
+async function servidor(caminho, corpo) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+  try {
+    const r = await fetch(config.servidor.replace(/\/$/, '') + caminho, { signal: c.signal, ...(corpo && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) }) });
+    return await r.json();
+  } catch { return { erro: 'Sem conexão com o pagamento. Confira a internet e tente de novo.' }; } finally { clearTimeout(t); }
+}
+// Pergunta ao servidor se o Pix caiu. Só o servidor pode dizer que sim.
+async function conferirPix() {
+  const p = dados().pagando;
+  if (!p || !config.servidor) return '';
+  const r = await servidor(`/pagamento/${p.id}?fone=${p.fone}`), d = dados();
+  if (d.pagando?.id !== p.id) return '';
+  if (r.estado === 'pago' && /^\d{4}-\d{2}-\d{2}$/.test(r.ate)) { d.assinatura = { ate: r.ate, fone: p.fone }; d.pagando = null; guardar(); }
+  if (r.estado === 'cancelado') { d.pagando = null; guardar(); }
+  return r.estado || '';
+}
 async function pode() {
   if (!config.chavePublica) return { livre: true };
-  const assinada = await conferir(config.chavePublica, dados().licenca, foneBr(dados().perfil.fone)) || '', propria = config.liberarSozinho ? dados().proAte : '';
-  const ate = assinada > propria ? assinada : propria;
+  const assinada = await conferir(config.chavePublica, dados().licenca, foneBr(dados().perfil.fone)) || '', meu = foneBr(dados().perfil.fone);
+  const paga = () => (dados().assinatura?.fone === meu ? dados().assinatura.ate : '');
+  if (dados().pagando && !(paga() >= hojeIso())) await conferirPix();
+  const ate = assinada > paga() ? assinada : paga();
   if (ate && ate >= hojeIso()) return { livre: true, ate };
   return { livre: false, usados: dados().envios[mes()] || 0, vencida: ate };
 }
@@ -376,22 +395,50 @@ export async function pro() {
   if (!config.chavePublica) return ir('lista');
   const s = await pode(), fone = foneBr(dados().perfil.fone), d = config.dono;
   const perto = !s.livre || s.ate <= hojeIso(5), cheio = !s.livre && s.usados >= config.gratisPorMes;
-  const jaPaguei = async () => {
-    if (!(await confirmar('O Pix foi concluído?', `Confirme só depois que o banco mostrar o pagamento de ${reais(config.precoMensal)}.`, 'Sim, já paguei'))) return;
-    const inicio = s.livre ? s.ate : hojeIso(), [a, m, dd] = inicio.split('-').map(Number), x = new Date(a, m - 1, dd + 31);
-    dados().proAte = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-    guardar(); pronto();
-  };
-  const passo = config.liberarSozinho ? h('button.bt', { type: 'button', onclick: jaPaguei }, 'Já paguei')
-    : fone ? h('a.bt', { href: zap(foneBr(d.whatsapp), `Oi! Paguei o Topei Pro. Meu WhatsApp no app é ${fone}. Segue o comprovante.\n\nPara liberar: ${base()}dono.html#${fone}`), ...fora }, 'Enviar comprovante') : h('a.bt', { href: '#dados' }, 'Preencha seu WhatsApp antes');
+  const passo = fone ? h('a.bt', { href: zap(foneBr(d.whatsapp), `Oi! Paguei o Topei Pro. Meu WhatsApp no app é ${fone}. Segue o comprovante.\n\nPara liberar: ${base()}dono.html#${fone}`), ...fora }, 'Enviar comprovante') : h('a.bt', { href: '#dados' }, 'Preencha seu WhatsApp antes');
   const campo = h('textarea', { id: 'licenca', rows: 3, autocapitalize: 'off', spellcheck: 'false' });
   moldura('dados', h('div.titulo', null, h('h1', null, s.livre ? `Pro até ${dia(s.ate)}` : cheio ? 'Seus envios grátis do mês acabaram' : 'Topei Pro')),
     h('p', null, perto ? `${cheio ? 'O rascunho está salvo. ' : ''}Com o Pro você manda quantos quiser por ${reais(config.precoMensal)} ao mês. Não renova sozinho.` : 'Orçamentos sem limite. Perto do fim, você renova por aqui.'),
-    perto && [blocoPix({ perfil: d, centavos: config.precoMensal, id: 'TOPEIPRO', titulo: 'Topei Pro, 1 mês', nota: `O Pix é para ${d.nome}.` }), h('div.botoes.pilha', null, passo)],
-    !config.liberarSozinho && h('details.colar', null, h('summary', null, 'O link de liberação abriu em outro navegador?'), h('div.campo', null, h('label', { for: 'licenca' }, 'Cole aqui a mensagem que você recebeu'), campo), h('button.bt.leve', { type: 'button', onclick: async () => {
+    perto && config.servidor && pagarAqui(s, fone),
+    perto && !config.servidor && [blocoPix({ perfil: d, centavos: config.precoMensal, id: 'TOPEIPRO', titulo: 'Topei Pro, 1 mês', nota: `O Pix é para ${d.nome}.` }), h('div.botoes.pilha', null, passo)],
+    !config.servidor && h('details.colar', null, h('summary', null, 'O link de liberação abriu em outro navegador?'), h('div.campo', null, h('label', { for: 'licenca' }, 'Cole aqui a mensagem que você recebeu'), campo), h('button.bt.leve', { type: 'button', onclick: async () => {
       const erro = await usarLicenca(acharLicenca(campo.value));
       if (erro) avisar(erro); else pronto();
     } }, 'Liberar')));
+}
+// Gera o Pix no servidor e fica conferindo até o dinheiro cair
+function pagarAqui(s, fone) {
+  const caixa = h('div');
+  const esperar = () => {
+    const p = dados().pagando;
+    const recado = h('p.esperando', { role: 'status' }, 'Esperando o pagamento. Assim que cair, o Pro liga sozinho.');
+    caixa.replaceChildren(blocoPix({ codigo: p.codigo, centavos: p.centavos, titulo: 'Topei Pro, 1 mês', nota: 'Pode sair para pagar no app do banco e voltar.' }), recado);
+    const olhar = async () => {
+      if (!recado.isConnected) return;
+      const e = await conferirPix();
+      if (!recado.isConnected) return;
+      if (e === 'pago') return pronto();
+      if (e === 'cancelado') { avisar('Esse Pix venceu. Gere outro.'); return pedir(); }
+      setTimeout(olhar, 4000);
+    };
+    setTimeout(olhar, 3000);
+  };
+  const pedir = () => {
+    const erro = h('p.erro', { id: 'email-e', role: 'alert' }), p = dados().perfil;
+    const email = h('input', { id: 'email', type: 'text', inputmode: 'email', autocomplete: 'email', autocapitalize: 'off', maxlength: 120, value: p.email || (p.pixTipo === 'email' ? p.pixChave : ''), 'aria-describedby': 'email-e' });
+    const bt = h('button.bt', { type: 'button', onclick: async () => {
+      if (!fone) return ir('dados');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { erro.textContent = 'Confira o e-mail.'; return email.focus(); }
+      erro.textContent = ''; bt.disabled = true; bt.textContent = 'Gerando…';
+      const r = await servidor('/pagar', { fone, email: email.value.trim(), ate: s.ate || '' });
+      bt.disabled = false; bt.textContent = 'Gerar Pix';
+      if (!r.codigo || !/^\d+$/.test(r.id)) { erro.textContent = r.erro || 'Não deu para gerar o Pix. Tente de novo.'; return; }
+      dados().perfil.email = email.value.trim(); dados().pagando = { id: r.id, fone, codigo: r.codigo, centavos: r.centavos }; guardar(); esperar();
+    } }, 'Gerar Pix');
+    caixa.replaceChildren(h('section.cartao', null, h('div.campo', null, h('label', { for: 'email' }, 'Seu e-mail'), email, erro), bt, h('p.miudo', null, 'O Mercado Pago pede o e-mail para registrar o pagamento.')));
+  };
+  if (dados().pagando) esperar(); else pedir();
+  return caixa;
 }
 async function pronto() {
   const s = await pode(), parado = dados().orcamentos.find((o) => o.status === 'rascunho' && o.itens.length);

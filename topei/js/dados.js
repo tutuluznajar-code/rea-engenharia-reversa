@@ -1,6 +1,6 @@
 // Guarda tudo neste aparelho.
 const CHAVE = 'topei:1';
-const vazio = () => ({ perfil: { nome: '', fone: '', oficio: '', cidade: '', pixTipo: 'cpf', pixChave: '' }, orcamentos: [], proximo: 1, licenca: '', proAte: '', envios: {} });
+const vazio = () => ({ perfil: { nome: '', fone: '', oficio: '', cidade: '', pixTipo: 'cpf', pixChave: '', email: '' }, orcamentos: [], proximo: 1, licenca: '', assinatura: null, pagando: null, envios: {} });
 let memoria = null;
 
 const texto = (v, m) => (typeof v === 'string' ? v.slice(0, m) : '');
@@ -26,7 +26,10 @@ export function validar(d) {
     });
   }
   r.proximo = Math.max(1, Number.isInteger(d.proximo) ? d.proximo : 1, ...r.orcamentos.map((o) => o.n + 1));
-  r.licenca = texto(d.licenca, 600); r.proAte = /^\d{4}-\d{2}-\d{2}$/.test(d.proAte) ? d.proAte : '';
+  r.licenca = texto(d.licenca, 600); 
+  const a = d.assinatura, p = d.pagando;
+  if (a && /^\d{4}-\d{2}-\d{2}$/.test(a.ate) && /^\d{10,11}$/.test(a.fone)) r.assinatura = { ate: a.ate, fone: a.fone };
+  if (p && /^\d{1,20}$/.test(p.id) && /^\d{10,11}$/.test(p.fone) && texto(p.codigo, 1000)) r.pagando = { id: p.id, fone: p.fone, codigo: texto(p.codigo, 1000), centavos: Number(p.centavos) || 0 };
   for (const [k, v] of Object.entries(d.envios || {})) if (/^\d{4}-\d{2}$/.test(k) && Number.isInteger(v)) r.envios[k] = v;
   return r;
 }
