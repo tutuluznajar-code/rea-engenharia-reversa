@@ -1,0 +1,6 @@
+{
+  "name": "topei-pro", "private": true, "type": "module",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.0.0" },
+  "cloudflare": { "bindings": { "MP_TOKEN": { "description": "Access Token de produção do Mercado Pago" } } }
+}

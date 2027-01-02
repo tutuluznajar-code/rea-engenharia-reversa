@@ -5,7 +5,22 @@ const http = require('http'), fs = require('fs'), path = require('path'), assert
 const raiz = path.join(__dirname, '..'), fotos = process.argv[2];
 const TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 let configTrocada = null;
+const mp = { status: 'pending', fora: false, ref: '' };
+const servidor = async (q, r) => {
+  const w = (await import('../servidor/worker.js')).default, partes = []; for await (const c of q) partes.push(c);
+  const velho = globalThis.fetch;
+  globalThis.fetch = async (u, o) => {
+    if (mp.fora) return Response.json({}, { status: 500 });
+    if (o.method === 'POST') { mp.ref = JSON.parse(o.body).external_reference; return Response.json({ id: 55, point_of_interaction: { transaction_data: { qr_code: '00020126PIXDETESTE6304ABCD' } } }, { status: 201 }); }
+    return Response.json({ id: 55, status: mp.status, currency_id: 'BRL', transaction_amount: 19.9, date_approved: new Date().toISOString(), external_reference: mp.ref });
+  };
+  try {
+    const x = await w.fetch(new Request(`https://s${q.url.replace('/servidor', '')}`, { method: q.method, headers: { origin: 'https://tutuluznajar-code.github.io' }, ...(partes.length && { body: Buffer.concat(partes) }) }), { MP_TOKEN: 't' });
+    r.writeHead(x.status, { 'content-type': 'application/json' }); r.end(await x.text());
+  } finally { globalThis.fetch = velho; }
+};
 const srv = http.createServer((q, r) => {
+  if (/^\/servidor\/(pagar|pagamento)/.test(q.url)) return servidor(q, r);
   if (q.url === '/moldura') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<iframe sandbox="allow-scripts allow-same-origin allow-popups" width="700" height="800" src="/"></iframe>'); }
   let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
   const f = path.join(raiz, p);
@@ -101,11 +116,6 @@ const ok = (t) => console.log('ok  ', t);
     .replace(/dono: \{.*\}/, "dono: { nome: 'Dono', whatsapp: '11955554444', cidade: 'Recife', pixTipo: 'email', pixChave: 'a@b.co' }");
   await p.goto(`${U}#lista`); await p.reload(); await p.locator('.tira').first().click(); await p.click('text=Mais opções'); await p.click('text=Duplicar'); await p.waitForSelector('.barra'); await p.click('text=Mandar pro cliente');
   await p.waitForSelector('.pix'); assert.match(await p.textContent('main'), /19,90/); await foto(p, '13-pro');
-  await p.click('text=/^Já paguei$/'); await p.click('dialog .bt.leve'); assert.equal(await p.locator('text=Pro liberado').count(), 0);
-  await p.click('text=/^Já paguei$/'); await p.click('text=Sim, já paguei'); await p.waitForSelector('text=Pro liberado'); await foto(p, '16-liberado'); await p.click('text=Voltar ao orçamento'); await p.click('text=Mandar pro cliente'); await p.waitForSelector('dialog');
-  await p.goto(`${U}#pro`); await p.waitForSelector('text=Pro até'); assert.equal(await p.locator('.pix').count(), 0); ok('Pro liga sozinho depois do Pix');
-  // modo com conferência do dono
-  configTrocada = configTrocada.replace('liberarSozinho: true', 'liberarSozinho: false'); await p.reload(); await p.waitForSelector('.pix');
   const comp = await zapDe(p, () => p.click('text=Enviar comprovante')); assert.equal(comp.fone, '5511955554444');
   // o dono toca no link da mensagem, libera e devolve outro link
   const D = d.context(); await d.close(); const e = await D.newPage(); await e.setViewportSize({ width: 375, height: 720 });
@@ -116,10 +126,23 @@ const ok = (t) => console.log('ok  ', t);
   await p.goto(linkDe(lib.texto)); await p.waitForSelector('text=Pro liberado');
   await c.goto(linkDe(lib.texto).slice(0, -3)); await c.waitForSelector('text=Não deu para liberar');
   await c.goto(`${U}#dados`); await c.fill('#fone', '11900000000'); await c.click('text=/^Salvar$/'); await c.goto(linkDe(lib.texto)); await c.reload(); await c.waitForSelector('text=é para o WhatsApp');
-  await p.click('text=Ir para os orçamentos'); await p.fill('#fala', 'pia 90'); await p.click('text=Montar orçamento'); await p.fill('#cliente', 'Ana'); await p.click('text=Mandar pro cliente'); await p.waitForSelector('dialog'); ok('limite grátis, comprovante e liberação por link');
+  await p.click('.comeco .bt'); await p.goto(`${U}#lista`); await p.fill('#fala', 'pia 90'); await p.click('text=Montar orçamento'); await p.fill('#cliente', 'Ana'); await p.click('text=Mandar pro cliente'); await p.waitForSelector('dialog'); ok('limite grátis, comprovante e liberação por link');
+
+
+  // cobrança automática, com o servidor de verdade e um Mercado Pago de mentira
+  const A2 = await contexto(celular), a2 = await A2.newPage(); const manual = configTrocada;
+  configTrocada = manual.replace("servidor: ''", `servidor: '${U}servidor/'`).replace('gratisPorMes: 2', 'gratisPorMes: 0');
+  await a2.goto(`${U}#lista`); await a2.fill('#fala', 'Pra Ana pia 90'); await a2.click('text=Montar orçamento'); await a2.click('text=Mandar pro cliente');
+  for (const [k, v] of Object.entries({ nome: 'Zé', fone: '11987654321', pixChave: '529.982.247-25' })) await a2.fill(`#${k}`, v);
+  await a2.click('text=Salvar e continuar'); await a2.click('text=Mandar pro cliente'); await a2.click('text=Gerar Pix'); assert.match(await a2.textContent('#email-e'), /e-mail/);
+  await a2.fill('#email', 'ze@b.co'); mp.fora = true; await a2.click('text=Gerar Pix'); await a2.waitForSelector('text=não gerou o Pix'); mp.fora = false;
+  await a2.click('text=Gerar Pix'); await a2.waitForSelector('.qr'); await foto(a2, '17-esperando'); await a2.waitForTimeout(3500); assert.equal(await a2.locator('text=Pro liberado').count(), 0);
+  await a2.goto(`${U}#lista`); await a2.reload(); await a2.locator('.tira').first().click(); await a2.click('text=Mandar pro cliente'); await a2.waitForSelector('.qr'); ok('sem pagar, o Pro não liga');
+  mp.status = 'approved'; await a2.waitForSelector('text=Pro liberado'); await a2.click('text=Voltar ao orçamento'); await a2.click('text=Mandar pro cliente'); await a2.waitForSelector('dialog'); ok('Pix confirmado liga o Pro sozinho');
+  configTrocada = manual;
 
   // dentro de moldura sem permissão de formulário
-  const M = await contexto(), mp = await M.newPage(); await mp.goto(`${U}moldura`); const m = mp.frames()[1];
+  const M = await contexto(), mf = await M.newPage(); await mf.goto(`${U}moldura`); const m = mf.frames()[1];
   await m.click('text=Fazer o meu'); await m.click('text=Mandar pro cliente');
   for (const [k, v] of Object.entries({ nome: 'Zé', fone: '11987654321', pixChave: 'a@b.co' })) await m.fill(`#${k}`, v);
   await m.press('#pixChave', 'Enter'); await m.click('text=Mandar pro cliente');
@@ -132,6 +155,6 @@ const ok = (t) => console.log('ok  ', t);
   const O = await contexto({ serviceWorkers: 'allow' }), o = await O.newPage(); await o.goto(U); await o.evaluate(() => navigator.serviceWorker.ready); await o.reload(); await O.setOffline(true);
   await o.goto(`${U}#lista`); await o.reload(); await o.waitForSelector('#fala'); ok('abre sem internet');
 
-  assert.deepEqual(erros.filter((e) => !/ERR_INTERNET_DISCONNECTED|allow-scripts and allow-same-origin/.test(e)), []); ok('nenhum erro no console');
+  assert.deepEqual(erros.filter((e) => !/ERR_INTERNET_DISCONNECTED|status of 502|allow-scripts and allow-same-origin/.test(e)), []); ok('nenhum erro no console');
   await b.close(); srv.close();
 })().catch((e) => { console.error('FALHOU', e); process.exit(1); });

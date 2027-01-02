@@ -12,7 +12,9 @@ Endereço: https://tutuluznajar-code.github.io/rea-engenharia-reversa/topei/. Se
 
 Ligada em `config.js`: preço, envios grátis, Pix do dono e chave pública. A parte secreta da chave fica só com o dono e nunca entra no repositório.
 
-Com `liberarSozinho: true`, a pessoa paga, toca em "Já paguei" e o Pro liga por 31 dias. Ninguém confere: quem mentir usa de graça. Com `false`, o Pro só liga depois do dono:
+**Automática:** com `servidor` preenchido, o app gera o Pix pelo Mercado Pago, confere se caiu e liga o Pro por 31 dias. O código está em `servidor/` e roda no Cloudflare Workers. Ele não guarda dados e só precisa do segredo `MP_TOKEN` (Access Token de produção). O token nunca entra no repositório nem no app. Não há webhook: o app pergunta, o servidor consulta o Mercado Pago.
+
+**Manual:** com `servidor` vazio:
 
 1. O assinante toca em "Enviar comprovante". A mensagem traz um link para `dono.html` com o número preenchido.
 2. O dono confere o dinheiro no banco, toca em "O dinheiro caiu, liberar" e manda a liberação.

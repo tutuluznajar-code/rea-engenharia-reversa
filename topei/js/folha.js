@@ -15,8 +15,8 @@ export function qrSvg(texto) {
   s.append(p); return s;
 }
 
-export function blocoPix({ perfil, centavos, id, titulo, nota }) {
-  const codigo = pixCopiaCola({ tipo: perfil.pixTipo, chave: perfil.pixChave, nome: perfil.nome, cidade: perfil.cidade, centavos, id });
+export function blocoPix({ perfil, centavos, id, titulo, nota, codigo: pronto }) {
+  const codigo = pronto || pixCopiaCola({ tipo: perfil.pixTipo, chave: perfil.pixChave, nome: perfil.nome, cidade: perfil.cidade, centavos, id });
   return h('section.pix', null,
     h('h2', null, titulo), h('p.valor', null, reais(centavos)),
     qrSvg(codigo),
