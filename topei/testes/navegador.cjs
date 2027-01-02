@@ -1,0 +1,114 @@
+// Teste do fluxo inteiro em navegador: node testes/navegador.cjs [pasta-de-fotos]
+// Precisa do Playwright. Com jsqr e pngjs no NODE_PATH, também lê o QR Code pela imagem.
+const { chromium, devices } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert/strict');
+const raiz = path.join(__dirname, '..'), fotos = process.argv[2];
+const TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+let configTrocada = null;
+const srv = http.createServer((q, r) => {
+  let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(raiz, p);
+  if (p === '/config.js' && configTrocada) { r.writeHead(200, { 'content-type': TIPO['.js'] }); return r.end(configTrocada); }
+  if (!f.startsWith(raiz) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': TIPO[path.extname(f)] || 'text/plain' }); fs.createReadStream(f).pipe(r);
+});
+const ok = (t) => console.log('ok  ', t);
+
+(async () => {
+  await new Promise((r) => srv.listen(0, r));
+  const U = `http://localhost:${srv.address().port}/`, b = await chromium.launch(), erros = [];
+  const contexto = async (o = {}) => {
+    const c = await b.newContext({ locale: 'pt-BR', serviceWorkers: 'block', ...o });
+    c.setDefaultTimeout(6000);
+    await c.route(/wa\.me/, (r) => r.fulfill({ body: 'zap', contentType: 'text/html' }));
+    c.on('page', (p) => { p.on('pageerror', (e) => erros.push(String(e))); p.on('console', (m) => m.type() === 'error' && erros.push(m.text())); });
+    return c;
+  };
+  const foto = async (p, n) => { await p.evaluate(() => document.fonts.ready); if (fotos) await p.screenshot({ path: `${fotos}/${n}.png`, fullPage: true }); const l = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); assert.ok(l <= 0, `${n}: passou ${l}px da largura`); };
+  const zapDe = async (p, acao) => { const [n] = await Promise.all([p.context().waitForEvent('page'), acao()]); await n.waitForLoadState(); const t = new URL(n.url()); await n.close(); return { texto: t.searchParams.get('text'), fone: t.pathname.slice(1) }; };
+  const linkDe = (t) => t.match(/https?:\S+/)[0];
+
+  const celular = { viewport: { width: 375, height: 720 }, hasTouch: true, isMobile: true };
+  const A = await contexto(celular), p = await A.newPage();
+  await p.goto(U); await p.waitForSelector('.folha'); await foto(p, '01-capa');
+  const d = await (await contexto({ viewport: { width: 1280, height: 800 } })).newPage(); await d.goto(U); await d.waitForSelector('.folha'); await foto(d, '02-capa-larga');
+  await d.click('text=Pintura'); assert.match(await d.textContent('.folha'), /32 m² × R\$ 28,00/); ok('capa monta a folha ao vivo');
+
+  await p.click('text=Entrar no app'); await p.waitForSelector('text=Comece pelo'); await foto(p, '03-vazio');
+  await p.click('text=Novo orçamento');
+  await p.fill('#fala', 'Pra dona Marta (11) 91234-5678 trocar três tomadas a 45 cada, instalar chuveiro 120, opcional: trocar disjuntor 90, prazo 1 dia, sinal 50%, garantia 90 dias <img src=x onerror=alert(1)> 10');
+  await p.click('text=Montar orçamento'); await p.waitForSelector('#d2');
+  assert.equal(await p.inputValue('#cliente'), 'Dona Marta'); assert.equal(await p.inputValue('#p0'), '45,00'); assert.ok(await p.isChecked('#o2'));
+  assert.match(await p.textContent('.barra'), /R\$ 255,00/); await foto(p, '04-editor'); ok('texto vira orçamento');
+
+  await p.fill('#p1', 'abc'); await p.click('text=Mandar pro cliente'); assert.match(await p.textContent('#aviso'), /Falta o preço/);
+  await p.fill('#p1', '120,50'); await p.click('text=Mandar pro cliente'); await p.waitForSelector('#nome');
+  await p.click('text=Salvar e continuar'); assert.match(await p.textContent('#nome-e'), /Escreva/);
+  for (const [k, v] of Object.entries({ nome: 'José da Silva Elétrica', oficio: 'Eletricista', fone: '11 98765-4321', cidade: 'São Paulo', pixChave: '529.982.247-24' })) await p.fill(`#${k}`, v);
+  await p.click('text=Salvar e continuar'); assert.match(await p.textContent('#pixChave-e'), /não bate/);
+  await p.fill('#pixChave', '529.982.247-25'); await foto(p, '05-dados'); await p.click('text=Salvar e continuar');
+  await p.waitForSelector('.barra'); await p.reload(); await p.waitForSelector('.barra'); assert.equal(await p.inputValue('#p1'), '120,50'); ok('validações e rascunho guardado');
+
+  await p.click('text=Mandar pro cliente'); await p.waitForSelector('dialog');
+  const env = await zapDe(p, () => p.click('dialog >> text=Abrir o WhatsApp'));
+  assert.equal(env.fone, '5511912345678'); const link = linkDe(env.texto); assert.ok(link.startsWith(U)); console.log('     link:', link.length, 'caracteres');
+  await p.click('.fechar'); await foto(p, '06-enviado'); ok('envio pelo WhatsApp');
+
+  const C = await contexto(celular), c = await C.newPage();
+  await c.goto(link); await c.waitForSelector('.folha'); await foto(c, '07-cliente'); assert.equal(await c.$('img'), null);
+  await c.check('#extra-2'); assert.match(await c.textContent('.topar'), /345,50/);
+  await c.click('.topar'); assert.match(await c.textContent('.erro'), /nome/);
+  await c.fill('#nome', 'Marta Lima'); const resp = await zapDe(c, () => c.click('.topar')); assert.equal(resp.fone, '5511987654321');
+  await c.waitForSelector('.qr'); assert.match(await c.textContent('.pix'), /172,75/); await foto(c, '08-topou');
+  try {
+    const { PNG } = require('pngjs'), jsQR = require('jsqr'); const g = PNG.sync.read(await c.locator('.qr').screenshot({ scale: 'device' }));
+    const q = jsQR(new Uint8ClampedArray(g.data), g.width, g.height); assert.match(q.data, /^000201.*5406172\.755802BR5922Jose da Silva Eletrica6009Sao Paulo.*6304[0-9A-F]{4}$/); ok('QR do Pix lido pela imagem');
+  } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
+  await c.reload(); await c.waitForSelector('.qr'); ok('cliente escolhe extra, topa e vê o Pix');
+  await c.goto(link.slice(0, -5)); await c.waitForSelector('text=chegou incompleto'); ok('link cortado explica o problema');
+
+  // aceite adulterado, em outro aparelho, e o certo
+  const aceite = linkDe(resp.texto);
+  await c.goto(aceite); await c.waitForSelector('text=não está neste navegador');
+  const falso = await p.evaluate(async (h) => { const L = await import(`${location.origin}/js/link.js`); return L.linkAceite({ ...L.abrirAceite(h), total: 100 }); }, aceite.split('#a-')[1]);
+  await p.goto(`${U}#a-${falso}`); await p.waitForSelector('text=valores não batem');
+  await p.goto(`${U}#lista`); await p.click('summary'); await p.fill('#resposta', resp.texto); await p.click('text=Registrar resposta');
+  await p.waitForSelector('text=Marta Lima topou'); await foto(p, '09-aceito'); ok('aceite conferido contra o valor salvo');
+  await p.goto(`${U}#lista`); await p.waitForSelector('.vias'); await p.goto(aceite); await p.waitForSelector('text=Marta Lima topou');
+
+  await p.click('text=O sinal caiu'); const cob = await zapDe(p, () => p.click('text=/^Cobrar R/')); await c.goto(linkDe(cob.texto)); await c.waitForSelector('.qr'); assert.match(await c.textContent('.pix'), /172,75/); await foto(c, '10-cobranca');
+  await p.click('text=Recebi tudo'); const rec = await zapDe(p, () => p.click('text=Mandar recibo')); assert.match(rec.texto, /345,50[\s\S]*disjuntor/i); ok('sinal, cobrança do resto e recibo');
+
+  // sumidos, apagar, duplicar, backup
+  await p.click('text=Duplicar'); await p.waitForSelector('.barra'); await p.click('text=Mandar pro cliente'); await p.waitForSelector('dialog');
+  await p.evaluate(() => { const k = 'topei:1', x = JSON.parse(localStorage[k]); x.orcamentos[0].enviadoEm -= 3 * 864e5; localStorage[k] = JSON.stringify(x); });
+  await p.goto(`${U}#lista`); await p.reload(); await p.waitForSelector('.sumidos'); await foto(p, '11-lista');
+  await zapDe(p, () => p.click('.sumidos .bt')); await p.waitForSelector('.sumidos', { state: 'detached' }); ok('cliente sumido volta para a lista');
+  await p.goto(`${U}#dados`); await p.waitForSelector('text=Baixar backup');
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('text=Baixar backup')]); const arq = await dl.path();
+  await c.goto(`${U}#dados`); await c.click('text=Restaurar um backup'); await c.setInputFiles('#arquivo', { name: 'b.json', mimeType: 'application/json', buffer: fs.readFileSync(arq) });
+  await c.click('dialog .bt:text-is("Restaurar")'); await c.waitForSelector('.tira'); assert.equal(await c.locator('.tira').count(), 2); ok('backup e restauração');
+  await c.locator('.tira').first().click(); await c.click('text=Ver como o cliente vê'); await c.waitForSelector('.faixa'); await c.fill('#nome', 'x y'); await c.click('.topar'); await c.click('text=Voltar'); await c.waitForSelector('.painel');
+  await c.click('.painel .perigo'); await c.click('dialog .bt:text-is("Apagar")'); await c.waitForSelector('.lista'); assert.equal(await c.locator('.tira').count(), 1); ok('prévia e apagar');
+
+  // plano pago
+  await d.goto(`${U}dono.html`); await d.click('#criar'); const par = await d.evaluate(() => JSON.parse(localStorage['topei:dono']));
+  await d.fill('#fone', '11987654321'); await d.click('#emitir'); await d.waitForSelector('#codigo'); const codigo = await d.inputValue('#codigo'); await foto(d, '12-dono');
+  configTrocada = fs.readFileSync(`${raiz}/config.js`, 'utf8').replace("chavePublica: ''", `chavePublica: '${par.publica}'`).replace('gratisPorMes: 5', 'gratisPorMes: 2')
+    .replace(/dono: \{.*\}/, "dono: { nome: 'Dono', whatsapp: '11955554444', cidade: 'Recife', pixTipo: 'email', pixChave: 'a@b.co' }");
+  await p.goto(`${U}#lista`); await p.reload(); await p.locator('.tira').first().click(); await p.click('text=Duplicar'); await p.waitForSelector('.barra'); await p.click('text=Mandar pro cliente');
+  await p.waitForSelector('#licenca'); assert.match(await p.textContent('main'), /19,90/); await foto(p, '13-pro');
+  await p.fill('#licenca', 'errado'); await p.click('text=/^Liberar$/'); assert.match(await p.textContent('#aviso'), /inválido/);
+  await p.fill('#licenca', codigo); await p.click('text=/^Liberar$/'); await p.waitForSelector('text=Pro até');
+  await p.goto(`${U}#lista`); await p.locator('.tira').first().click(); await p.click('text=Mandar pro cliente'); await p.waitForSelector('dialog'); ok('limite grátis e código do Pro');
+
+  // vencido, offline e largura mínima
+  const V = await contexto({ viewport: { width: 320, height: 640 } }), v = await V.newPage();
+  await v.clock.setFixedTime(Date.now() + 40 * 864e5); await v.goto(link); await v.waitForSelector('text=valia até'); await foto(v, '14-vencido');
+  await v.goto(U); await v.waitForSelector('.folha'); await foto(v, '15-capa-320'); ok('orçamento vencido e tela de 320px');
+  const O = await contexto({ serviceWorkers: 'allow' }), o = await O.newPage(); await o.goto(U); await o.evaluate(() => navigator.serviceWorker.ready); await o.reload(); await O.setOffline(true);
+  await o.goto(`${U}#lista`); await o.reload(); await o.waitForSelector('text=Comece pelo'); ok('abre sem internet');
+
+  assert.deepEqual(erros.filter((e) => !/ERR_INTERNET_DISCONNECTED/.test(e)), []); ok('nenhum erro no console');
+  await b.close(); srv.close();
+})().catch((e) => { console.error('FALHOU', e); process.exit(1); });

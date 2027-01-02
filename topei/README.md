@@ -1,0 +1,40 @@
+# Topei
+
+Orçamento para prestador de serviço. A pessoa escreve ou dita o serviço como falaria, o app monta a folha, e o cliente abre um link, marca os opcionais, aceita e vê o Pix do sinal. Funciona no navegador do celular, sem cadastro e sem servidor.
+
+## Colocar no ar
+
+O workflow de Pages deste repositório publica a branch `main`. Depois do merge, o endereço é `https://tutuluznajar-code.github.io/rea-engenharia-reversa/topei/`. Se mudar de domínio, troque `endereco` em `config.js`.
+
+## Começar a cobrar
+
+Enquanto `chavePublica` estiver vazia em `config.js`, tudo é grátis e sem limite.
+
+1. Abra `dono.html` no seu navegador, crie a chave e guarde a secreta fora do repositório.
+2. Em `config.js`, cole a pública em `chavePublica` e preencha `dono` com nome, WhatsApp, cidade e chave Pix. Esse arquivo é público: prefira uma chave Pix aleatória.
+3. O assinante paga, manda o comprovante, e você emite o código em `dono.html` com o WhatsApp dele.
+
+## O que ele não faz
+
+- Não confirma se o Pix caiu. O prestador confere no banco.
+- Os dados ficam só no navegador de quem usa. Sem backup, limpar o navegador apaga tudo.
+- O limite grátis é contado no aparelho, então alguém com conhecimento técnico consegue burlar.
+- O aceite é um registro do combinado, não uma assinatura digital certificada.
+- A leitura do texto é feita por regras. Ela erra em frases confusas, e por isso o prestador revisa antes de mandar.
+
+## Testes
+
+```
+npm test                                   # contas, leitura do texto, Pix, links, licença
+node testes/navegador.cjs [pasta-de-fotos] # fluxo inteiro, precisa do Playwright
+```
+
+## Arquivos
+
+- `js/leitor.js`: texto para itens
+- `js/conta.js`, `js/dinheiro.js`: valores, sempre em centavos
+- `js/pix.js`: Pix copia e cola e QR Code
+- `js/link.js`: orçamento, aceite e cobrança dentro do link
+- `js/app.js`, `js/cliente.js`, `js/capa.js`: telas
+
+Terceiros: qrcode-generator e fflate (MIT), fonte Archivo (OFL).

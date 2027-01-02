@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Topei: painel do dono</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><link rel="stylesheet" href="estilo.css"></head>
+<body class="papel"><header class="topo"><a class="marca" href="index.html">Topei</a></header>
+<main>
+<h1>Painel do dono</h1>
+<p>Aqui você cria a chave que assina o Pro e emite o código de cada assinante. Nada sai deste navegador.</p>
+<section><h2>Sua chave</h2><p id="estado"></p>
+<div class="botoes"><button class="bt" id="criar" type="button">Criar chave</button><button class="bt leve" id="cp-pub" type="button">Copiar chave pública</button><button class="bt leve" id="cp-priv" type="button">Copiar chave secreta para guardar</button></div>
+<p class="miudo">A pública vai em config.js, no campo chavePublica. A secreta você guarda só para si: quem tiver ela emite Pro de graça. Sem ela, não dá para renovar ninguém.</p>
+<details><summary>Restaurar uma chave guardada</summary><div class="campo"><label for="volta">Texto da chave secreta</label><textarea id="volta" rows="3"></textarea></div><button class="bt leve" id="restaurar" type="button">Restaurar</button></details></section>
+<section><h2>Emitir código</h2><div class="par"><div class="campo"><label for="fone">WhatsApp do assinante</label><input type="text" id="fone" inputmode="tel"></div><div class="campo"><label for="meses">Meses pagos</label><input type="text" id="meses" inputmode="numeric" value="1"></div></div>
+<button class="bt" id="emitir" type="button">Emitir código</button><div class="campo" id="saida" hidden><p id="ate"></p><label for="codigo">Código</label><textarea id="codigo" rows="4" readonly></textarea><div class="botoes"><button class="bt leve" id="cp-cod" type="button">Copiar código</button></div></div></section>
+</main><div id="tela" hidden></div><div id="aviso" role="status" aria-live="polite"></div>
+<script type="module" src="js/dono.js"></script></body></html>
