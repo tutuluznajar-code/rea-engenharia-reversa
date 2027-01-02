@@ -1,6 +1,6 @@
 // Guarda tudo neste aparelho.
 const CHAVE = 'topei:1';
-const vazio = () => ({ perfil: { nome: '', fone: '', oficio: '', cidade: '', pixTipo: 'cpf', pixChave: '' }, orcamentos: [], proximo: 1, licenca: '', envios: {} });
+const vazio = () => ({ perfil: { nome: '', fone: '', oficio: '', cidade: '', pixTipo: 'cpf', pixChave: '' }, orcamentos: [], proximo: 1, licenca: '', proAte: '', envios: {} });
 let memoria = null;
 
 const texto = (v, m) => (typeof v === 'string' ? v.slice(0, m) : '');
@@ -26,7 +26,7 @@ export function validar(d) {
     });
   }
   r.proximo = Math.max(1, Number.isInteger(d.proximo) ? d.proximo : 1, ...r.orcamentos.map((o) => o.n + 1));
-  r.licenca = texto(d.licenca, 600);
+  r.licenca = texto(d.licenca, 600); r.proAte = /^\d{4}-\d{2}-\d{2}$/.test(d.proAte) ? d.proAte : '';
   for (const [k, v] of Object.entries(d.envios || {})) if (/^\d{4}-\d{2}$/.test(k) && Number.isInteger(v)) r.envios[k] = v;
   return r;
 }
